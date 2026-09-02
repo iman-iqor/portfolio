@@ -1,0 +1,70 @@
+Build me a personal portfolio website.
+
+ABOUT ME
+Name: Imane Iqor
+CS student at 1337 / 42 / UM6P (common core). C, C++, and algorithms
+enthusiast, with a focus on systems-level and infrastructure work.
+Looking for a 2026 software engineering internship in Morocco.
+
+CONTACT
+Email: iqorimane85@gmail.com
+Phone: 0643654303
+GitHub: https://github.com/iman-iqor
+LinkedIn: https://www.linkedin.com/in/imane-iqor-b5075b323/
+
+STACK: HTML, CSS, and vanilla JavaScript only. No frameworks, no build step.
+Single page with smooth scroll navigation. Fully responsive.
+
+AESTHETIC: Simple, clean, and professional — with a subtle girly touch.
+Not pink-overload. Soft rose/blush and cream palette with one deeper accent
+(dusty rose or mauve), an elegant serif for headings paired with a clean
+sans-serif for body text, generous whitespace, soft rounded corners, gentle
+shadows, and small tasteful details (thin gradient underline on hover, a
+subtle floating animation, delicate section dividers). Recruiter-safe but
+unmistakably mine.
+
+PHOTOS: I'm attaching two images.
+1. Me holding a laptop — hero image. Should read as "tech student at work."
+2. Formal CV-style headshot — About section, clean circular or soft-rounded
+   portrait.
+Reference them as ./assets/hero.jpg and ./assets/about.jpg, and tell me
+exactly where to drop the files.
+
+SECTIONS: Hero (name, tagline, short intro, View Projects / Download CV
+buttons, hero photo) → About (headshot, short paragraph about me and 42's
+peer-learning model) → Skills (grouped tags: Languages, Systems & DevOps,
+Web, Tools — no progress bars) → Projects (card grid) → Contact (email,
+phone, GitHub, LinkedIn as icon links).
+
+PROJECTS — build a card for each. Title, one-line description, tech tags,
+GitHub link (https://github.com/iman-iqor/REPO_NAME):
+
+1. webserv — C++98 — A high-performance HTTP/1.1 server built from scratch,
+   handling multiple simultaneous client connections with non-blocking I/O.
+2. inception — Docker — A containerized web infrastructure with Docker
+   Compose: Nginx, WordPress, and MariaDB in custom containers with
+   persistent volumes and isolated networking.
+3. mini-shell — C — A minimalist Unix shell handling user input, command
+   execution, pipes, and redirections.
+4. Cub3D — C — A 3D raycasting game inspired by Wolfenstein 3D, rendering a
+   3D view from a 2D map with texture mapping and real-time raycasting.
+5. Philosophers — C — The dining philosophers problem: threads, processes,
+   mutexes, and semaphores.
+6. push_swap — C — A sorting algorithm project sorting a stack of integers
+   with a limited operation set, optimized for the fewest moves.
+7. so_long — C — A 2D game in C with MiniLibX: navigate a map, collect
+   items, reach the exit.
+8. leetcode-cpp — C++ — My ongoing LeetCode journey, organized by data
+   structure and algorithm.
+
+Feature the first four prominently; the rest can be smaller cards or a
+"more on GitHub" row.
+
+JAVASCRIPT: smooth scrolling, sticky nav that shifts on scroll, fade-in on
+scroll via IntersectionObserver, mobile hamburger menu, active nav
+highlighting. Keep it readable and commented — I'm learning JS right now,
+so explain any non-obvious logic in comments.
+
+DELIVERABLE: index.html, style.css, script.js as separate files. Use CSS
+custom properties for all colors and fonts at the top of style.css so I can
+retheme easily.

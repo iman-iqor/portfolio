@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Imane Iqor — Software Engineering Student</title>
+  <meta name="description" content="Imane Iqor — CS student at 1337 / 42 / UM6P. C, C++ and algorithms enthusiast, looking for a 2026 software engineering internship in Morocco.">
+  <meta name="theme-color" content="#17141a">
+
+  <!-- Favicon drawn inline, so there is no extra file to host -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e8829f'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='19' fill='%231a1420' text-anchor='middle'%3EI%3C/text%3E%3C/svg%3E">
+
+  <!-- Link preview when the page is shared.
+       Change these to your full https://... address once the site is online. -->
+  <meta property="og:title" content="Imane Iqor — Software Engineering Student">
+  <meta property="og:description" content="CS student at 1337 / 42 / UM6P. Looking for a 2026 internship in Morocco.">
+  <meta property="og:image" content="./assets/hero.jpg">
+
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+<!-- The dot grid and the light that follows the cursor. It is
+     empty on purpose: everything it draws comes from CSS.
+     aria-hidden keeps screen readers from announcing it. -->
+<div class="backdrop" id="backdrop" aria-hidden="true"></div>
+
+<!-- ============ NAVIGATION ============ -->
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="#hero" class="logo">Imane <span>Iqor</span></a>
+
+    <!-- Hamburger button, only visible on small screens -->
+    <button class="menu-button" id="menuButton" aria-label="Open menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+
+    <nav class="menu" id="menu">
+      <a href="#about">About</a>
+      <a href="#skills">Skills</a>
+      <a href="#projects">Projects</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" id="hero">
+    <div class="hero-text fade">
+      <p class="label">Hello, I'm</p>
+      <h1>Imane Iqor</h1>
+      <p class="tagline">
+        CS student at
+        <a href="https://1337.ma/en/" target="_blank" rel="noopener">1337</a> / 42 /
+        <a href="https://um6p.ma/fr/ecole-1337" target="_blank" rel="noopener">UM6P</a>
+        — C, C++ &amp; algorithms enthusiast
+      </p>
+      <p>
+        I build things close to the metal: HTTP servers, shells, raycasting engines
+        and containerized infrastructure. I'm drawn to systems-level and infrastructure
+        work. Currently looking for a
+        <strong>2026 software engineering internship in Morocco</strong>.
+      </p>
+      <div class="buttons">
+        <a href="#projects" class="btn">View Projects</a>
+        <a href="./assets/Imane_Iqor_CV.pdf" class="btn btn-outline" download>Download CV</a>
+      </div>
+    </div>
+
+    <img src="./assets/hero.jpg" alt="Imane Iqor working at a computer in the 1337 lab"
+         class="hero-photo fade" width="1400" height="1293">
+  </section>
+
+
+  <!-- ============ ABOUT ============ -->
+  <section id="about">
+    <p class="label fade">01 — About</p>
+    <h2 class="fade">A little about me</h2>
+
+    <div class="about">
+      <img src="./assets/about.jpg" alt="Portrait of Imane Iqor"
+           class="about-photo fade" width="569" height="569" loading="lazy">
+
+      <div class="fade">
+        <p>
+          I'm Imane, a computer science student in the common core at
+          <a href="https://1337.ma/en/" target="_blank" rel="noopener">1337</a>
+          (42 Network /
+          <a href="https://um6p.ma/fr/ecole-1337" target="_blank" rel="noopener">UM6P</a>).
+          What I love most is the low-level side of software — memory, processes,
+          threads, sockets, containers — and the algorithmic thinking that goes with it.
+          Most of my projects are written in <strong>C and C++</strong>, from scratch,
+          without external libraries.
+        </p>
+        <p>
+          42's model is <strong>peer-to-peer learning</strong>: there are no teachers
+          and no lectures. You're handed a specification, and you figure it out — by
+          reading documentation, breaking things, and defending your code to other
+          students who evaluate it line by line. It taught me to be autonomous and to
+          explain my design decisions clearly out loud.
+        </p>
+        <p>
+          Right now I'm deepening my C++ and DevOps skills, working through algorithm
+          problems on LeetCode, and looking for a
+          <strong>2026 software engineering internship in Morocco</strong>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ============ SKILLS ============ -->
+  <section id="skills">
+    <p class="label fade">02 — Skills</p>
+    <h2 class="fade">What I work with</h2>
+
+    <div class="grid">
+      <div class="card fade">
+        <h3>Languages</h3>
+        <ul class="tags">
+          <li>C</li><li>C++ (98 / 11)</li><li>Shell / Bash</li>
+          <li>JavaScript</li><li>HTML</li><li>CSS</li>
+        </ul>
+      </div>
+
+      <div class="card fade">
+        <h3>Systems &amp; DevOps</h3>
+        <ul class="tags">
+          <li>Linux / UNIX</li><li>Docker</li><li>Docker Compose</li><li>Nginx</li>
+          <li>MariaDB</li><li>Sockets &amp; TCP/IP</li><li>Threads &amp; Mutexes</li>
+          <li>Processes &amp; IPC</li>
+        </ul>
+      </div>
+
+      <div class="card fade">
+        <h3>Web</h3>
+        <ul class="tags">
+          <li>HTTP/1.1</li><li>WordPress</li><li>Responsive design</li><li>Vanilla JS</li>
+        </ul>
+      </div>
+
+      <div class="card fade">
+        <h3>Tools</h3>
+        <ul class="tags">
+          <li>Git &amp; GitHub</li><li>Make / Makefile</li><li>GDB</li>
+          <li>Valgrind</li><li>Vim</li><li>VS Code</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ============ PROJECTS ============ -->
+  <!-- Each whole card is a link, so there is no separate icon to click. -->
+  <section id="projects">
+    <p class="label fade">03 — Projects</p>
+    <h2 class="fade">Selected work</h2>
+    <p class="intro fade">Built from scratch at 1337, mostly in C and C++.</p>
+
+    <div class="grid grid-2">
+      <a class="card fade" href="https://github.com/iman-iqor/webserv" target="_blank" rel="noopener">
+        <h3>webserv</h3>
+        <p>A high-performance HTTP/1.1 server built from scratch, handling multiple
+           simultaneous client connections with non-blocking I/O.</p>
+        <ul class="tags"><li>C++98</li><li>Sockets</li><li>HTTP/1.1</li></ul>
+      </a>
+
+      <a class="card fade" href="https://github.com/iman-iqor/inception" target="_blank" rel="noopener">
+        <h3>inception</h3>
+        <p>A containerized web infrastructure with Docker Compose: Nginx, WordPress and
+           MariaDB in custom containers with persistent volumes and isolated networking.</p>
+        <ul class="tags"><li>Docker</li><li>Nginx</li><li>MariaDB</li></ul>
+      </a>
+
+      <a class="card fade" href="https://github.com/iman-iqor/mini-shell" target="_blank" rel="noopener">
+        <h3>mini-shell</h3>
+        <p>A minimalist Unix shell handling user input, command execution, pipes
+           and redirections.</p>
+        <ul class="tags"><li>C</li><li>Processes</li><li>Parsing</li></ul>
+      </a>
+
+      <a class="card fade" href="https://github.com/iman-iqor/Cub3D" target="_blank" rel="noopener">
+        <h3>Cub3D</h3>
+        <p>A 3D raycasting game inspired by Wolfenstein 3D, rendering a 3D view from a
+           2D map with texture mapping and real-time raycasting.</p>
+        <ul class="tags"><li>C</li><li>Raycasting</li><li>MiniLibX</li></ul>
+      </a>
+    </div>
+
+    <h3 class="more-title fade">More projects</h3>
+
+    <div class="grid">
+      <a class="card small fade" href="https://github.com/iman-iqor/Philosophers" target="_blank" rel="noopener">
+        <h3>Philosophers <span>C</span></h3>
+        <p>The dining philosophers problem: threads, processes, mutexes and semaphores.</p>
+      </a>
+
+      <a class="card small fade" href="https://github.com/iman-iqor/push_swap" target="_blank" rel="noopener">
+        <h3>push_swap <span>C</span></h3>
+        <p>A sorting algorithm project sorting a stack of integers with a limited
+           operation set, optimized for the fewest moves.</p>
+      </a>
+
+      <a class="card small fade" href="https://github.com/iman-iqor/so_long" target="_blank" rel="noopener">
+        <h3>so_long <span>C</span></h3>
+        <p>A 2D game in C with MiniLibX: navigate a map, collect items, reach the exit.</p>
+      </a>
+
+      <a class="card small fade" href="https://github.com/iman-iqor/leetcode-cpp" target="_blank" rel="noopener">
+        <h3>leetcode-cpp <span>C++</span></h3>
+        <p>My ongoing LeetCode journey, organized by data structure and algorithm.</p>
+      </a>
+    </div>
+  </section>
+
+
+  <!-- ============ CONTACT ============ -->
+  <section id="contact">
+    <p class="label fade">04 — Contact</p>
+    <h2 class="fade">Let's get in touch</h2>
+    <p class="intro fade">
+      I'm looking for a 2026 software engineering internship in Morocco.
+      My inbox is always open.
+    </p>
+
+    <div class="grid contact fade">
+      <a href="mailto:iqorimane85@gmail.com">
+        <strong>Email</strong>
+        iqorimane85@gmail.com
+      </a>
+      <a href="tel:+212643654303">
+        <strong>Phone</strong>
+        0643 65 43 03
+      </a>
+      <a href="https://github.com/iman-iqor" target="_blank" rel="noopener">
+        <strong>GitHub</strong>
+        @iman-iqor
+      </a>
+      <a href="https://www.linkedin.com/in/imane-iqor-b5075b323/" target="_blank" rel="noopener">
+        <strong>LinkedIn</strong>
+        imane-iqor
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>© <span id="year">2026</span> Imane Iqor — built with HTML, CSS and vanilla JavaScript.</p>
+</footer>
+
+<script src="./script.js"></script>
+</body>
+</html>

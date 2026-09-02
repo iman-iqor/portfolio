@@ -1,0 +1,542 @@
+/* =========================================================
+   Imane Iqor — portfolio styles
+
+   Layout of this file:
+     1. Colours and fonts   (change things here)
+     2. Base
+     3. Background          (dot grid + cursor spotlight)
+     4. Navigation
+     5. Reusable pieces     (buttons, cards, tags)
+     6. Sections
+     7. Fade-in animation
+     8. Small screens
+   ========================================================= */
+
+
+/* ---------- 1. COLOURS AND FONTS ---------------------------
+   Every colour on the site comes from this list.
+   Change one value here and it updates everywhere.          */
+
+:root {
+  --bg:         #17141a;   /* page background, near-black    */
+  --surface:    #221e28;   /* cards                          */
+  --border:     #3a3342;   /* card edges and thin lines      */
+
+  --text:       #f0ecef;   /* main text                      */
+  --text-soft:  #a79ca6;   /* less important text            */
+
+  --accent:     #e8829f;   /* rose: links, buttons           */
+  --accent-light: #f3b8c6; /* rose on hover                  */
+  --gold:       #e3c275;   /* small highlights               */
+
+  /* Dark text for use ON TOP of the rose accent.
+     White on rose is unreadable, dark ink on rose is fine.  */
+  --on-accent:  #1a1420;
+
+  --title-font: 'Playfair Display', Georgia, serif;
+  --body-font:  'Inter', system-ui, sans-serif;
+
+  /* --- the background dot grid and its spotlight --- */
+  --grid-gap:     28px;                        /* space between dots  */
+  --grid-dot:     rgba(240, 236, 239, 0.09);   /* resting dot colour  */
+  --grid-dot-lit: rgba(232, 130, 159, 0.60);   /* dot under the light */
+  --spot-size:    400px;                       /* radius of the light */
+  --spot-glow:    rgba(232, 130, 159, 0.10);   /* the soft rose haze  */
+
+  /* Where the light currently is. script.js overwrites these two
+     as the mouse moves; the values here are only the starting
+     point, used before the first movement and on touch screens. */
+  --mx: 50%;
+  --my: 30%;
+}
+
+
+/* ---------- 2. BASE --------------------------------------- */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  /* These two lines are the whole smooth-scroll feature:
+     the browser animates the jump, and stops 80px early so
+     headings don't hide behind the fixed navigation bar. */
+  scroll-behavior: smooth;
+  scroll-padding-top: 80px;
+
+  /* The page colour lives here rather than on <body> on purpose.
+     The background of whichever element is outermost gets painted
+     right at the back, underneath even negative z-index layers.
+     Putting it on <html> leaves <body> see-through, which is what
+     lets .backdrop below show through the whole page. */
+  background: var(--bg);
+}
+
+body {
+  color: var(--text);
+  font-family: var(--body-font);
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  /* Needed because the <img> tags carry width/height attributes.
+     Without this the browser uses the attribute height literally
+     and the pictures come out stretched. */
+  height: auto;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--accent-light);
+}
+
+h1, h2, h3 {
+  font-family: var(--title-font);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+h1 { font-size: 56px; }
+h2 { font-size: 36px; margin-bottom: 30px; }
+h3 { font-size: 20px; margin-bottom: 10px; }
+
+p { margin-bottom: 16px; }
+
+strong { color: var(--accent-light); }
+
+ul { list-style: none; }
+
+/* Outline shown when tabbing with the keyboard */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+
+/* ---------- 3. BACKGROUND ---------------------------------
+   Three stacked layers, all inside one fixed <div id="backdrop">:
+
+     .backdrop          the dim dot grid, always visible
+     .backdrop::before  a soft rose haze around the cursor
+     .backdrop::after   the same grid in bright rose, but with a
+                        hole punched in it so only the circle
+                        around the cursor is allowed to show
+
+   "position: fixed" means the grid stays put while the page
+   scrolls, so it reads as one continuous surface behind every
+   section instead of scrolling past. z-index -1 puts all of it
+   behind the content, and pointer-events: none makes it invisible
+   to the mouse, so links underneath the cursor still work.       */
+
+.backdrop {
+  position: fixed;
+  inset: 0;                /* shorthand for top/right/bottom/left: 0 */
+  z-index: -1;
+  pointer-events: none;
+
+  /* One tiny dot, repeated across the whole screen. The gradient
+     is a 1px solid circle that turns transparent immediately
+     after, and background-size decides how far apart they sit. */
+  background-image: radial-gradient(circle, var(--grid-dot) 1px, transparent 1px);
+  background-size: var(--grid-gap) var(--grid-gap);
+}
+
+.backdrop::before,
+.backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+/* The haze: a rose circle that fades out to nothing at its edge. */
+.backdrop::before {
+  background: radial-gradient(
+    circle var(--spot-size) at var(--mx) var(--my),
+    var(--spot-glow),
+    transparent 70%
+  );
+}
+
+/* The lit dots. It is the same grid as above, only brighter.
+   The mask is the interesting part: a mask hides everything the
+   gradient leaves transparent, so painting a solid circle at the
+   cursor and transparency everywhere else means this bright grid
+   only exists inside that circle. Move the circle, and the dots
+   light up and go dark again as it passes over them. */
+.backdrop::after {
+  background-image: radial-gradient(circle, var(--grid-dot-lit) 1px, transparent 1px);
+  background-size: var(--grid-gap) var(--grid-gap);
+
+  -webkit-mask-image: radial-gradient(
+    circle var(--spot-size) at var(--mx) var(--my),
+    #000 0%,
+    transparent 70%
+  );
+  mask-image: radial-gradient(
+    circle var(--spot-size) at var(--mx) var(--my),
+    #000 0%,
+    transparent 70%
+  );
+}
+
+/* On a phone or tablet there is no cursor to follow, so the two
+   spotlight layers would just sit frozen in one spot. Hide them
+   and keep the plain grid. (hover: hover) is true only on devices
+   with a real pointing device. */
+@media (hover: none) {
+  .backdrop::before,
+  .backdrop::after { display: none; }
+}
+
+
+/* ---------- 4. NAVIGATION --------------------------------- */
+
+.nav {
+  position: fixed;         /* stays at the top while scrolling */
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  transition: background 0.3s;
+}
+
+/* script.js adds this class once the page is scrolled down */
+.nav.scrolled {
+  background: rgba(23, 20, 26, 0.95);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-inner {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 24px;
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  font-family: var(--title-font);
+  font-size: 21px;
+  color: var(--text);
+}
+
+.logo span { color: var(--accent); }
+
+.menu {
+  display: flex;
+  gap: 32px;
+}
+
+.menu a {
+  color: var(--text-soft);
+  font-size: 15px;
+  padding-bottom: 3px;
+  border-bottom: 2px solid transparent;
+}
+
+.menu a:hover,
+.menu a.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+/* The three bars. Hidden until the screen is narrow. */
+.menu-button {
+  display: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 8px;
+}
+
+.menu-button span {
+  display: block;
+  width: 22px;
+  height: 2px;
+  margin: 5px 0;
+  background: var(--accent);
+}
+
+
+/* ---------- 5. REUSABLE PIECES ---------------------------- */
+
+.btn {
+  display: inline-block;
+  padding: 13px 28px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 15px;
+  font-weight: 500;
+  border: 2px solid var(--accent);
+}
+
+.btn:hover {
+  background: var(--accent-light);
+  border-color: var(--accent-light);
+  color: var(--on-accent);
+}
+
+/* Same shape, but see-through with just an outline */
+.btn-outline {
+  background: none;
+  color: var(--accent);
+}
+
+.btn-outline:hover {
+  background: none;
+  color: var(--accent-light);
+}
+
+.buttons {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 26px;
+}
+
+.card {
+  display: block;
+  padding: 26px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  color: var(--text);
+}
+
+/* Only the project cards are links, so only they need a hover */
+a.card:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.card h3 { color: var(--text); }
+
+.card p {
+  color: var(--text-soft);
+  font-size: 15px;
+  margin-bottom: 14px;
+}
+
+/* The little "C" / "C++" chip next to the smaller project titles */
+.card.small h3 span {
+  font-family: var(--body-font);
+  font-size: 12px;
+  color: var(--gold);
+  margin-left: 6px;
+}
+
+.card.small p { margin-bottom: 0; }
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tags li {
+  padding: 5px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--text-soft);
+  font-size: 13px;
+}
+
+/* Grids: 4 across by default, 2 across when .grid-2 is added */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+
+.grid-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+
+/* ---------- 6. SECTIONS ----------------------------------- */
+
+section {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 90px 24px;
+}
+
+/* The small gold "01 — ABOUT" line above each heading */
+.label {
+  color: var(--gold);
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.intro {
+  color: var(--text-soft);
+  margin: -18px 0 34px;
+}
+
+/* --- hero --- */
+.hero {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 50px;
+  align-items: center;
+  padding-top: 150px;
+}
+
+.hero p { color: var(--text-soft); }
+
+.tagline {
+  font-family: var(--title-font);
+  font-size: 21px;
+  color: var(--accent-light);
+}
+
+.hero-photo,
+.about-photo {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;       /* fills the box without squashing */
+  border-radius: 14px;
+}
+
+/* --- about --- */
+.about {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 44px;
+  align-items: start;
+}
+
+.about p { color: var(--text-soft); }
+
+/* --- projects --- */
+.more-title {
+  color: var(--text-soft);
+  font-size: 18px;
+  margin: 46px 0 18px;
+}
+
+/* --- contact --- */
+.contact a {
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  text-align: center;
+  color: var(--text-soft);
+  font-size: 15px;
+}
+
+.contact a:hover {
+  border-color: var(--accent);
+}
+
+.contact strong {
+  display: block;
+  color: var(--accent);
+  font-size: 13px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+footer {
+  border-top: 1px solid var(--border);
+  padding: 26px 24px;
+  text-align: center;
+  color: var(--text-soft);
+  font-size: 14px;
+}
+
+footer p { margin: 0; }
+
+
+/* ---------- 7. FADE-IN ANIMATION --------------------------
+   Anything with class="fade" starts invisible and slightly
+   low. script.js adds .visible when it scrolls into view.   */
+
+.fade {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s, transform 0.6s;
+}
+
+.fade.visible {
+  opacity: 1;
+  transform: none;
+}
+
+
+/* ---------- 8. SMALL SCREENS ------------------------------
+   Two breakpoints only: tablet, then phone.                 */
+
+@media (max-width: 900px) {
+  .grid,
+  .grid-2 { grid-template-columns: repeat(2, 1fr); }
+
+  .hero,
+  .about { grid-template-columns: 1fr; }
+
+  /* Put the photo above the text on narrow screens */
+  .hero-photo { order: -1; max-width: 340px; }
+  .about-photo { max-width: 320px; }
+
+  h1 { font-size: 42px; }
+}
+
+@media (max-width: 600px) {
+  .grid,
+  .grid-2 { grid-template-columns: 1fr; }
+
+  section { padding: 60px 20px; }
+  .hero { padding-top: 120px; }
+
+  h1 { font-size: 36px; }
+  h2 { font-size: 28px; }
+
+  .menu-button { display: block; }
+
+  /* The menu becomes a panel that drops down under the bar.
+     It is hidden by default and shown by the .open class. */
+  .menu {
+    display: none;
+    position: absolute;
+    top: 70px;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    gap: 0;
+    padding: 10px 20px 20px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .menu.open { display: flex; }
+
+  .menu a {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .buttons .btn { flex: 1; text-align: center; }
+}
+
+
+/* Turn animations off for people who ask for less motion */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .fade { opacity: 1; transform: none; transition: none; }
+}
