@@ -1,77 +1,46 @@
 // A car crash, read by a machine: the damage, the contract, and the proof.
-import { THREE, RED, COLD, add, alpha, beam, box, card, clamp, during, ease, frame, glass, glow, light, mix, ring, rnd, slab, stretch, words, writing, type FilmPlan } from "./kit";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { THREE, RED, COLD, add, alpha, beam, box, card, during, ease, frame, glass, glow, light, mix, ring, rnd, slab, stretch, words, writing, type FilmPlan } from "./kit";
 
 type P = [number, number, number];
-/** A smooth value through a few points. */
-const through = (pts: [number, number][]) => (x: number) => {
-  let i = 1;
-  while (i < pts.length - 1 && x > pts[i][0]) i++;
-  const [ax, ay] = pts[i - 1], [bx, by] = pts[i], k = clamp((x - ax) / (bx - ax));
-  return ay + (by - ay) * k * k * (3 - 2 * k);
-};
-const belt = through([[-2.2, 0.72], [-2.05, 0.98], [-1.3, 1.04], [0.8, 1.0], [1.75, 0.86], [2.2, 0.62]]);
-const roof = through([[-1.6, 1.0], [-0.85, 1.5], [0, 1.58], [0.35, 1.5], [1.15, 0.96]]);
-const half = (x: number) => 0.92 - Math.abs(x / 2.25) ** 5 * 0.24;
-
-/** What the crash does to a point of the car. */
-function crush([x, y, z]: P): P {
-  const deep = Math.max(0, x - 0.75), side = z > -0.25 ? 1 : 0.5, n = Math.sin(x * 8 + z * 4) * Math.sin(y * 9 - z * 6), m = Math.sin(x * 15 + y * 12 + z * 9);
-  return [x - deep * (0.44 + n * 0.16) * side, y + deep * (n * 0.2 + m * 0.07 + 0.08) * side, z + deep * (m * 0.13 - 0.14 * Math.sign(z)) * side];
-}
-function withCrash(g: THREE.BufferGeometry) {
-  const from = g.attributes.position, to = new Float32Array(from.count * 3);
-  for (let i = 0; i < from.count; i++) to.set(crush([from.getX(i), from.getY(i), from.getZ(i)]), i * 3);
-  const bent = g.clone();
-  bent.setAttribute("position", new THREE.BufferAttribute(to, 3));
-  bent.computeVertexNormals();
-  g.morphAttributes.position = [bent.attributes.position];
-  g.morphAttributes.normal = [bent.attributes.normal];
-  return g;
-}
-/** A skin stretched over slices of the car. */
-function loft(from: number, to: number, many: number, slice: (x: number) => [number, number][]) {
-  const pts: number[] = [], index: number[] = [], n = slice(from).length;
-  for (let i = -1; i <= many + 1; i++) {
-    const x = mix(from, to, clamp(i / many)), cap = i < 0 || i > many, s = slice(x), my = (s[0][0] + s[Math.floor(n / 2)][0]) / 2;
-    for (const [y, z] of s) pts.push(x, cap ? my : y, cap ? 0 : z);
-  }
-  for (let i = 0; i < many + 2; i++) for (let j = 0; j < n - 1; j++) { const a = i * n + j, b = a + n; index.push(a, a + 1, b, b, a + 1, b + 1); }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
-  g.setIndex(index);
-  g.computeVertexNormals();
-  return withCrash(g);
-}
-const fine = (s: [number, number][], per = 3) => s.flatMap((p, i) => (i ? Array.from({ length: per }, (_, k) => { const a = s[i - 1], u = (k + 1) / per; return [mix(a[0], p[0], u), mix(a[1], p[1], u)] as [number, number]; }) : [p]));
-const trace = (pts: P[], thick: number, color: number) => new THREE.Mesh(withCrash(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), 90, thick, 6)), light(color));
+/** The car, modelled in Blender (tools/blender/car.py). Its "Crash" shape is the first morph target. */
+const loader = new GLTFLoader(), model = loader.loadAsync("/models/car.glb");
+/** The person who decides, also from Blender (tools/blender/person.py). */
+const human = loader.loadAsync("/models/person.glb");
+for (const file of [model, human]) file.catch((e) => console.error("A model did not load", e));
 
 export const vericlaim: FilmPlan = {
   build() {
     const root = new THREE.Group(), hud = new THREE.Group(), car = add(root, new THREE.Group());
-    const skin = loft(-2.2, 2.2, 90, (x) => { const w = half(x), b = belt(x); return fine([[0.26, -w * 0.86], [0.34, -w], [b - 0.14, -w * 0.99], [b, -w * 0.84], [b + 0.045, 0], [b, w * 0.84], [b - 0.14, w * 0.99], [0.34, w], [0.26, w * 0.86], [0.26, -w * 0.86]]); });
-    const body = add(car, new THREE.Mesh(skin, glass({ color: 0x2c3940, roughness: 0.22, metalness: 0.75, side: THREE.DoubleSide })));
-    const cabin = add(car, new THREE.Mesh(loft(-1.6, 1.15, 50, (x) => { const r = Math.max(roof(x), 0.96), k = (r - 0.96) / 0.62, w = 0.8 - k * 0.18; return fine([[0.95, -0.8], [r - 0.05 * k, -w], [r, -w * 0.82], [r + 0.02, 0], [r, w * 0.82], [r - 0.05 * k, w], [0.95, 0.8]]); }), glass({ color: 0x05080a, roughness: 0.05, metalness: 1, side: THREE.DoubleSide })));
-    const lines: THREE.Mesh[] = [];
-    for (const s of [-1, 1]) {
-      const along = (n: number, f: (k: number) => P) => Array.from({ length: n }, (_, i) => f(i / (n - 1)));
-      lines.push(add(car, trace(along(26, (k) => { const x = mix(-2.12, 2.14, k); return [x, belt(x) - 0.12, s * half(x) * 1.005]; }), 0.01, COLD)));
-      lines.push(add(car, trace(along(20, (k) => { const x = mix(-1.5, 1.08, k), r = Math.max(roof(x), 0.98); return [x, r, s * (0.8 - ((r - 0.96) / 0.62) * 0.18)]; }), 0.01, COLD)));
-      lines.push(add(car, trace([[2.17, 0.66, s * 0.34], [2.15, 0.68, s * 0.5], [2.06, 0.7, s * 0.7]], 0.026, 0xffffff)));
-      lines.push(add(car, trace([[-2.2, 0.76, s * 0.3], [-2.19, 0.78, s * 0.5], [-2.1, 0.8, s * 0.7]], 0.024, RED)));
-    }
-    const morphs = [body, cabin, ...lines], wheels: THREE.Group[] = [];
-    for (const x of [-1.38, 1.38]) for (const s of [-1, 1]) {
-      const w = add(car, new THREE.Group(), x, 0.4, s * 0.87);
-      const tyre = add(w, new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.2, 40), glass({ color: 0x0a0d0f, roughness: 0.55 }))); tyre.rotation.x = Math.PI / 2;
-      add(w, ring(0.29, 0.014), 0, 0, s * 0.11);
-      for (let k = 0; k < 5; k++) { const spoke = add(w, box(0.05, 0.28, 0.02, glass({ color: 0x4a5a63 })), 0, 0, s * 0.1); spoke.rotation.z = (k / 5) * 6.283; spoke.translateY(0.14); }
-      wheels.push(w);
-    }
+    const morphs: THREE.Mesh[] = [], wheels: THREE.Group[] = [], white = light(0xffffff);
+    const looks: Record<string, THREE.Material> = {
+      Paint: glass({ color: 0x2c3940, roughness: 0.22, metalness: 0.75 }), Glass: glass({ color: 0x05080a, roughness: 0.05, metalness: 1 }),
+      Black: glass({ color: 0x030405, roughness: 0.6, metalness: 0.2 }), Chrome: light(COLD), Tyre: glass({ color: 0x0a0d0f, roughness: 0.55 }),
+      Rim: glass({ color: 0x4a5a63 }), LampWhite: white, LampRed: light(RED),
+    };
+    for (const x of [-1.38, 1.38]) for (const s of [-1, 1]) wheels.push(add(car, new THREE.Group(), x, 0.4, s * 0.765));
+
     // the same skin in red lines, shown only where the laser has been
     const seen = new THREE.Plane(), front = new THREE.Plane(), seenAt = new THREE.Plane(), frontAt = new THREE.Plane();
-    const hurt = add(car, new THREE.Mesh(skin, new THREE.MeshBasicMaterial({ color: RED, wireframe: true, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, clippingPlanes: [seen, front] })));
+    const hurt = add(car, new THREE.Group()), scanned = new THREE.MeshBasicMaterial({ color: RED, wireframe: true, transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, clippingPlanes: [seen, front] });
     hurt.scale.setScalar(1.006);
-    morphs.push(hurt);
+    model.then((file) => {
+      const scene = file.scene.clone(); // a film can be built more than once
+      const skin: THREE.Mesh[] = [];
+      scene.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (!m.isMesh) return;
+        const name = (m.material as THREE.Material).name;
+        m.material = looks[name === "Chrome" && !m.morphTargetInfluences ? "Rim" : name]; // the trim shines, the brakes don't
+        m.frustumCulled = false;
+        if (!m.morphTargetInfluences) return;
+        morphs.push(m);
+        if (name === "Paint") skin.push(m);
+      });
+      for (const m of skin) morphs.push(add(hurt, new THREE.Mesh(m.geometry, scanned)));
+      ["Wheel_RL", "Wheel_RR", "Wheel_FL", "Wheel_FR"].forEach((name, i) => add(wheels[i], scene.getObjectByName(name)!));
+      car.add(scene);
+    }, () => {});
     const laser = add(car, new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2), new THREE.MeshBasicMaterial({ color: RED, transparent: true, opacity: 0.16, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })), 0, 1, 0); laser.rotation.y = Math.PI / 2;
     const edge = add(car, frame(2.6, 2, 0.022, RED), 0, 1, 0); edge.rotation.y = Math.PI / 2;
     const flash = add(car, glow(5, 0xffffff, 0), 1.9, 0.8, 0.4);
@@ -100,10 +69,16 @@ export const vericlaim: FilmPlan = {
     const threads = MARKS.map(() => add(root, beam(0.018, RED)));
 
     // the person who decides
-    const who = add(root, new THREE.Group(), 0, 0.2, 0), dark = glass({ color: 0x0c1114, roughness: 0.3 });
-    add(who, new THREE.Mesh(new THREE.SphereGeometry(0.62, 48, 32), dark), 0, 2.2, 0).scale.set(0.86, 1.08, 0.92);
-    add(who, new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.3, 0.5, 30), dark), 0, 1.4, 0);
-    add(who, new THREE.Mesh(new THREE.SphereGeometry(1.25, 48, 24, 0, 6.2832, 0, 1.45), dark), 0, 0.1, 0).scale.set(1.1, 1, 0.55);
+    const who = add(root, new THREE.Group(), 0, 0.2, 0);
+    const worn: Record<string, THREE.Material> = {
+      Skin: glass({ color: 0x31373a, roughness: 0.4, metalness: 0.7 }), Hair: glass({ color: 0x0a0d10, roughness: 0.36, metalness: 0.7 }),
+      Shirt: glass({ color: 0x4a5459, roughness: 0.6, metalness: 0.2 }), Jacket: glass({ color: 0x10171b, roughness: 0.45, metalness: 0.6 }),
+    };
+    human.then((file) => {
+      const person = file.scene.clone();
+      person.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) m.material = worn[(m.material as THREE.Material).name]; });
+      who.add(person);
+    }, () => {});
     const aura = add(who, glow(8, COLD, 0.35), 0, 1.7, -1.6), hoop = add(who, ring(2.1, 0.02), 0, 1.6, -1.2);
 
     const covered = add(hud, words("Covered", 0.75), 0, -2.45, 0), unclear = add(hud, words("Unclear? A human decides.", 0.36), 0, -2.6, 0), found = add(hud, words("3 clauses match", 0.3, "#ff3b30"), 0, -2.6, 0);
@@ -119,7 +94,7 @@ export const vericlaim: FilmPlan = {
         car.scale.setScalar(mix(1.28, 0.86, aside));
         for (const m of morphs) m.morphTargetInfluences![0] = hit;
         wheels.forEach((w, i) => { w.rotation.z = -(drive + 20) * 2.4 * (t < 1.45 ? 1 : 0); if (i === 3) { w.rotation.y = hit * 0.5; w.position.x = 1.38 - hit * 0.32; w.position.y = 0.4 + hit * 0.05; } else if (i === 2) w.position.x = 1.38 - hit * 0.12; });
-        lines.forEach((l, i) => paint2(l, i % 4 === 2 && hit > 0.5 ? (Math.sin(t * 30 + i) > 0.6 ? 0xffffff : 0x26323a) : i % 4 === 3 ? RED : i % 4 === 2 ? 0xffffff : COLD));
+        white.color.setHex(hit > 0.5 && Math.sin(t * 30) < 0.6 ? 0x26323a : 0xffffff);
         alpha(flash, t > 1.45 && t < 2.1 ? (2.1 - t) * 1.5 : 0);
         car.updateMatrixWorld();
         seen.copy(seenAt.setComponents(-1, 0, 0, scan)).applyMatrix4(car.matrixWorld);
@@ -168,15 +143,14 @@ export const vericlaim: FilmPlan = {
         found.say(during(t, 11.8, 12.9, 0.3), ease(t, 11.8, 12.4));
         covered.say(during(t, 13, 15.4, 0.3), ease(t, 13, 13.6));
 
-        const human = ease(t, 15.8, 16.8);
-        who.visible = human > 0;
-        who.position.y = mix(-5, -1.7, human);
-        alpha(aura, human * 0.4); hoop.rotation.z = t; hoop.scale.setScalar(mix(0.4, 1, human));
+        const decide = ease(t, 15.8, 16.8);
+        who.visible = decide > 0;
+        who.position.y = mix(-5, -1.7, decide);
+        alpha(aura, decide * 0.4); hoop.rotation.z = t; hoop.scale.setScalar(mix(0.4, 1, decide));
         unclear.say(ease(t, 16.2, 16.6), ease(t, 16.2, 17));
         const shake = s > 0 && s < 0.7 ? (0.7 - s) * 0.16 : 0;
-        return { yaw: mix(mix(0.62, 0.36, ease(t, 1.5, 8)), 0.16, aside) * (1 - human), pitch: mix(0.22, 0.1, aside) * (1 - human * 0.8), x: Math.sin(t * 91) * shake, y: Math.cos(t * 73) * shake, dist: 11 - during(t, 5, 8.4, 1.4) * 1.1 };
+        return { yaw: mix(mix(0.62, 0.36, ease(t, 1.5, 8)), 0.16, aside) * (1 - decide), pitch: mix(0.22, 0.1, aside) * (1 - decide * 0.8), x: Math.sin(t * 91) * shake, y: Math.cos(t * 73) * shake, dist: 11 - during(t, 5, 8.4, 1.4) * 1.1 };
       },
     };
   },
 };
-const paint2 = (m: THREE.Mesh, c: number) => (m.material as THREE.MeshBasicMaterial).color.setHex(c);
