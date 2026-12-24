@@ -114,7 +114,7 @@ h2 { font-size: clamp(1.9rem, 3.7vw, 3.4rem); line-height: 1.1; letter-spacing: 
 .invite p { font-size: 15px; line-height: 1.5; color: var(--soft); }
 .invite .big { font-size: 20px; font-weight: 500; color: var(--text); }
 .invite p + p { margin-top: 2px; }
-.invite .primary { margin-top: 12px; }
+.invite .choices { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 .invite[data-on="false"] .primary { animation: call 2.6s infinite; }
 @keyframes call { 0% { box-shadow: 0 0 0 0 rgb(255 59 48 / .75); } 55%, 100% { box-shadow: 0 0 0 13px rgb(255 59 48 / 0); } }
 .invite .note { grid-column: 1 / -1; margin-top: 12px; font-size: 14px; }
@@ -156,8 +156,18 @@ dl div { display: grid; grid-template-columns: 9.5em 1fr; gap: 16px; padding: 12
 
 /* ask a question */
 .ask { width: 100%; margin: 10px 0 26px; }
-.ask label { display: block; margin-bottom: 10px; }
-.ask form div { display: flex; gap: 10px; }
+.ask form { display: flex; gap: 10px; }
+.chat { margin-top: 16px; padding: 14px; background: rgb(5 6 7 / .88); border: 1px solid var(--line); border-radius: 3px; }
+.log { min-height: 96px; max-height: min(270px, 34vh); overflow-y: auto; display: flex; flex-direction: column; gap: 10px; pointer-events: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.log p { max-width: 86%; margin: 0; padding: 9px 14px; font-size: 16px; line-height: 1.5; border-radius: 3px; overflow-wrap: anywhere; }
+.log p:first-child { margin-top: auto; }
+.log [data-from="assistant"] { align-self: flex-start; border-left: 3px solid var(--signal); background: #101416; }
+.log [data-from="user"] { align-self: flex-end; background: var(--text); color: #050607; }
+.who { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.typing { display: flex; gap: 6px; min-height: 42px; align-items: center; }
+.typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--soft); animation: standby 1s infinite; }
+.typing i:nth-child(2) { animation-delay: .2s; }
+.typing i:nth-child(3) { animation-delay: .4s; }
 .ask input {
   flex: 1; min-width: 0; min-height: 48px; padding: 0 20px; border-radius: 3px;
   font: 400 16px var(--body); color: var(--text); background: var(--glass); border: 1px solid #66737a;
@@ -165,6 +175,7 @@ dl div { display: grid; grid-template-columns: 9.5em 1fr; gap: 16px; padding: 12
 .ask .primary { min-height: 48px; }
 .examples { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
 .examples button { font-size: 14px; font-weight: 400; padding: 0 16px; }
+button:disabled { opacity: .55; cursor: default; }
 
 /* ---------- camera: the visitor, with their hands traced ---------- */
 .camera { position: fixed; z-index: 6; right: var(--edge); bottom: 24px; width: 290px; background: var(--glass); border: 1px solid var(--line); padding: 10px; }
@@ -175,6 +186,20 @@ dl div { display: grid; grid-template-columns: 9.5em 1fr; gap: 16px; padding: 12
 .camera:is([data-hand="next"], [data-hand="back"]) { border-color: var(--signal); }
 .camera > div:last-child { display: flex; gap: 8px; }
 .camera button { flex: 1; justify-content: center; padding: 0 10px; font-size: 14px; }
+
+/* ---------- eye tracking ---------- */
+.gaze { position: fixed; z-index: 6; left: -23px; top: -23px; width: 46px; height: 46px; border: 2px solid var(--signal); border-radius: 50%; opacity: 0; pointer-events: none; transition: transform .1s linear, opacity .3s; }
+.learning { position: fixed; inset: 0; z-index: 8; background: rgb(5 6 7 / .93); }
+.learning p { position: absolute; left: 50%; top: 27%; width: min(460px, 80vw); transform: translateX(-50%); text-align: center; font-size: 19px; line-height: 1.5; }
+.learning button { position: absolute; left: 50%; bottom: 22%; transform: translateX(-50%); }
+.learning i { position: absolute; width: 0; height: 0; transition: left .4s, top .4s; }
+.learning b { position: absolute; left: -13px; top: -13px; width: 26px; height: 26px; border-radius: 50%; background: var(--signal); border: 9px solid var(--text); animation: shrink 1.3s .4s both; }
+@keyframes shrink { from { transform: scale(1.9); } to { transform: scale(.8); } }
+/* what they look at moves */
+[data-looked] { animation: jiggle 2.4s infinite; }
+.stage[data-looked] { animation-name: drift; }
+@keyframes jiggle { 0%, 28%, 100% { transform: none; } 4% { transform: translateX(-5px) rotate(-.9deg); } 9% { transform: translateX(5px) rotate(.9deg); } 14% { transform: translateX(-3px) rotate(-.5deg); } 19% { transform: translateX(3px) rotate(.5deg); } 24% { transform: translateX(-1px); } }
+@keyframes drift { 0%, 30%, 100% { transform: none; } 6% { transform: translateX(-8px); } 13% { transform: translateX(8px); } 20% { transform: translateX(-4px); } 26% { transform: translateX(2px); } }
 
 /* ---------- the dial: a ring of memories ---------- */
 .dial { position: fixed; z-index: 4; right: calc(var(--edge) - 20px); bottom: 18px; width: 196px; perspective: 560px; pointer-events: none; }
@@ -223,7 +248,7 @@ dl div { display: grid; grid-template-columns: 9.5em 1fr; gap: 16px; padding: 12
   section { width: auto; margin: 0 var(--edge); min-height: 62svh; padding: 34px 0 60px; justify-content: flex-start; scroll-margin-top: 50svh; }
   #work { scroll-margin-top: 50svh; }
   .lead { margin-top: 18px; }
-  .mirror { display: none; }
+  .mirror, .eyes-too { display: none !important; } /* a phone is too small to tell what the eyes are on */
   .invite { grid-template-columns: 1fr; gap: 14px; }
   .invite svg { max-width: 250px; margin: auto; }
   .notice { left: var(--edge); }
@@ -240,4 +265,5 @@ dl div { display: grid; grid-template-columns: 9.5em 1fr; gap: 16px; padding: 12
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
   .word span { color: var(--text) !important; }
+  [data-looked]:not(.stage) { outline: 2px solid var(--signal); outline-offset: 6px; } /* no movement: a red frame instead */
 }

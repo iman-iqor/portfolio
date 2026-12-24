@@ -3,9 +3,9 @@ const HAND = [[0, 26], [-11, 20], [-18, 11], [-23, 3], [-28, -4], [-8, 0], [-10,
 const PALM = [[0, 1, 2, 3, 4], [0, 5, 9, 13, 17, 0]], FINGERS = [[5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16], [17, 18, 19, 20]];
 const line = (b: number[]) => b.map((j) => HAND[j].join()).join(" ");
 
-export function Invite({ on, asking, note, onToggle }: { on: boolean; asking: boolean; note: string; onToggle: () => void }) {
+export function Invite({ on, asking, note, onToggle }: { on: "hand" | "eyes" | null; asking: boolean; note: string; onToggle: (what: "hand" | "eyes") => void }) {
   return (
-    <div className="invite" data-on={on}>
+    <div className="invite" data-on={on !== null}>
       <svg viewBox="0 0 210 124" aria-hidden="true">
         <defs>
           <clipPath id="lens"><rect x="1" y="1" width="118" height="122" /></clipPath>
@@ -30,7 +30,11 @@ export function Invite({ on, asking, note, onToggle }: { on: boolean; asking: bo
       <div>
         <p className="big">Scroll with your hand</p>
         <p>Open your fist to see the next page. Flick your open hand down to go back.</p>
-        <button type="button" className="primary" data-quiet disabled={asking} onClick={onToggle}>{on ? "Turn off the mirror" : "Turn on the mirror"}</button>
+        <p className="eyes-too">Or use your eyes: what you look at moves.</p>
+        <div className="choices">
+          <button type="button" className="primary" data-quiet disabled={asking} onClick={() => onToggle("hand")}>{on === "hand" ? "Turn off the mirror" : "Turn on the mirror"}</button>
+          <button type="button" className="eyes-too" data-quiet disabled={asking} onClick={() => onToggle("eyes")}>{on === "eyes" ? "Stop tracking" : "Track my eyes"}</button>
+        </div>
       </div>
       <p className="note" role="status">{note}</p>
     </div>

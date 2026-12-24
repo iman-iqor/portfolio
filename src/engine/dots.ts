@@ -9,6 +9,7 @@ import { SCENES } from "./scenes";
 import { PROJECTS } from "../data/projects";
 import type { Films } from "../films";
 import { Mirror } from "./mirror";
+import { Eyes } from "./eyes";
 import { HandControl } from "./hands";
 import { Sound } from "./sound";
 
@@ -286,7 +287,7 @@ export function createStage(canvas: HTMLCanvasElement, back: HTMLCanvasElement, 
     }
 
     function move() {
-      const touching = [mouse, ...HandControl.tips].filter((p) => p.x > area.x - reach && p.x < area.x + area.w + reach), fingers = touching.length;
+      const touching = [mouse, ...HandControl.tips, ...Eyes.tips].filter((p) => p.x > area.x - reach && p.x < area.x + area.w + reach), fingers = touching.length;
       const rings = waves.length, moving = Mirror.on && !HandControl.working;
       for (const w of waves) w.r += 13;
       while (waves.length && waves[0].r > Math.max(width, height)) waves.shift();

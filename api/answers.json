@@ -1,0 +1,956 @@
+[
+ {
+  "id": "hello",
+  "asks": [
+   "hi",
+   "hello",
+   "hey",
+   "hey there",
+   "good morning",
+   "good evening",
+   "hi iman",
+   "bonjour",
+   "salut",
+   "salam"
+  ],
+  "answer": "Hi! I'm Iman's chatbot. Ask me what you'd ask Iman in a first interview: availability, projects, skills, studies.",
+  "next": [
+   "Are you ready to work right now?",
+   "What's your best project?",
+   "Tell me about yourself"
+  ]
+ },
+ {
+  "id": "bot",
+  "asks": [
+   "are you a real person",
+   "are you a bot",
+   "are you an ai",
+   "who are you",
+   "what are you",
+   "am i talking to iman",
+   "is this iman",
+   "are you chatgpt"
+  ],
+  "answer": "I'm a chatbot that Iman built. I answer in Iman's place, using facts Iman gave me. For the real person, write to iqorimane85@gmail.com.",
+  "next": [
+   "Tell me about yourself",
+   "How was this chatbot built?"
+  ]
+ },
+ {
+  "id": "available",
+  "asks": [
+   "would you be able to start in february",
+   "can you start in march",
+   "current status",
+   "can you start next month",
+   "are you available for work now",
+   "are you available now",
+   "available now",
+   "are you ready to work right now",
+   "can you start now",
+   "can you start immediately",
+   "are you available",
+   "when are you available",
+   "when can you start",
+   "what is your availability",
+   "start date",
+   "are you looking for a job",
+   "are you open to work",
+   "are you ready to work",
+   "when could you join us",
+   "are you free in january",
+   "is iman available",
+   "when is iman available",
+   "are you still looking for an internship",
+   "notice period",
+   "êtes vous disponible",
+   "quand pouvez vous commencer",
+   "disponibilité"
+  ],
+  "answer": "Yes. I'm ready to start in January 2027, and I'm looking for a 4 to 6 month end-of-studies internship in backend or AI.",
+  "next": [
+   "Where can you work?",
+   "How can I contact you?"
+  ]
+ },
+ {
+  "id": "role",
+  "asks": [
+   "what kind of internship are you looking for",
+   "what are you looking for",
+   "what role do you want",
+   "what position are you looking for",
+   "which job do you want",
+   "what type of work interests you",
+   "do you prefer backend or ai",
+   "backend or frontend",
+   "are you a full stack developer",
+   "what is your dream job",
+   "quel stage cherchez vous"
+  ],
+  "answer": "A backend or AI internship. Backend is where I have the most practice, and AI is what I'm adding now. I've also touched the frontend: this site is React and TypeScript.",
+  "next": [
+   "How long is the internship?",
+   "What are your skills?"
+  ]
+ },
+ {
+  "id": "duration",
+  "asks": [
+   "how long is the internship",
+   "how many months",
+   "internship duration",
+   "how long can you stay",
+   "is it a pfe",
+   "end of studies internship",
+   "durée du stage"
+  ],
+  "answer": "4 to 6 months, starting in January 2027. It's my end-of-studies internship.",
+  "next": [
+   "Where can you work?"
+  ]
+ },
+ {
+  "id": "fulltime",
+  "asks": [
+   "can we offer you a permanent job",
+   "permanent job",
+   "a job after the internship",
+   "do you want a full time job",
+   "can you work full time after the internship",
+   "are you open to a permanent contract",
+   "could you stay after the internship",
+   "do you do freelance",
+   "part time",
+   "cdi",
+   "would you accept a job offer",
+   "will you be hired after"
+  ],
+  "answer": "Right now I'm looking for a 4 to 6 month internship. For anything beyond that, such as a contract afterwards, write to me at iqorimane85@gmail.com and we can talk about it.",
+  "next": [
+   "Are you ready to work right now?",
+   "How can I contact you?"
+  ]
+ },
+ {
+  "id": "where",
+  "asks": [
+   "do you accept remote work",
+   "remote work",
+   "would you be ok with remote",
+   "can you work remotely",
+   "do you want to work remotely",
+   "remote or on site",
+   "are you open to remote",
+   "hybrid",
+   "can you relocate",
+   "are you willing to relocate",
+   "would you move to casablanca",
+   "can you work in rabat",
+   "can you work on site",
+   "where can you work",
+   "which cities can you work in",
+   "can you come to the office",
+   "télétravail",
+   "mobilité"
+  ],
+  "answer": "I can work remotely, or move anywhere in Morocco for the internship.",
+  "next": [
+   "Where do you live?",
+   "Are you ready to work right now?"
+  ]
+ },
+ {
+  "id": "abroad",
+  "asks": [
+   "can you work abroad",
+   "can you move to france",
+   "would you move to another country",
+   "do you need a visa",
+   "do you have a work permit",
+   "visa sponsorship",
+   "can you work in europe",
+   "are you authorized to work"
+  ],
+  "answer": "I'm set up to work remotely or anywhere in Morocco. For a job in another country, write to me at iqorimane85@gmail.com so we can look at it together.",
+  "next": [
+   "Can you work remotely?"
+  ]
+ },
+ {
+  "id": "location",
+  "asks": [
+   "where do you live",
+   "where are you based",
+   "where are you from",
+   "which city do you live in",
+   "what country are you in",
+   "what is your location",
+   "are you in morocco",
+   "timezone"
+  ],
+  "answer": "I'm from Tangier, in Morocco. I study in Benguerir.",
+  "next": [
+   "Can you relocate?"
+  ]
+ },
+ {
+  "id": "about",
+  "asks": [
+   "tell me about yourself",
+   "introduce yourself",
+   "who is iman",
+   "present yourself",
+   "tell me about iman",
+   "can you introduce yourself",
+   "describe yourself",
+   "what do you do",
+   "give me a summary",
+   "parlez moi de vous",
+   "présentez vous"
+  ],
+  "answer": "I'm Iman, a software engineering student at 1337, part of UM6P and the 42 Network. I started low: a Unix shell in C, then a web server in C++. After that I was tech lead and backend developer of M3allem.ma, in a team of five. Now I'm adding AI.",
+  "next": [
+   "What's your best project?",
+   "What are your skills?",
+   "Are you ready to work right now?"
+  ]
+ },
+ {
+  "id": "hire",
+  "asks": [
+   "why should we hire you over other candidates",
+   "why should i pick you",
+   "why should we choose you",
+   "why should we take you",
+   "why should we hire you",
+   "why should i hire you",
+   "why you",
+   "what makes you different",
+   "what sets you apart",
+   "what do you bring",
+   "why are you a good fit",
+   "convince me",
+   "what is your added value"
+  ],
+  "answer": "Judge me on what I've built. I wrote a web server in C++98 and a Unix shell in C, so I know what happens underneath. I led the technical side of M3allem.ma, a team of five, and built its database and safe login. And I learn by doing: 1337 works through projects and code reviews between students.",
+  "next": [
+   "What was your hardest problem?",
+   "Have you worked in a team?"
+  ]
+ },
+ {
+  "id": "strengths",
+  "asks": [
+   "what are your strengths",
+   "what are you good at",
+   "what is your biggest strength",
+   "your best quality",
+   "what are your soft skills",
+   "qualités"
+  ],
+  "answer": "I'll go by what my projects show. I understand systems from the bottom up, from sockets and processes to databases. I take security seriously, as in the login of M3allem.ma. And I can lead the technical side of a team.",
+  "next": [
+   "Have you worked in a team?",
+   "What was your hardest problem?"
+  ]
+ },
+ {
+  "id": "weaknesses",
+  "asks": [
+   "what are your weaknesses",
+   "what is your biggest weakness",
+   "what are you bad at",
+   "what do you need to improve",
+   "what are you not good at",
+   "défauts"
+  ],
+  "answer": "I'm still early in AI. I've worked on VeriClaim with a team and I'm learning RAG, embeddings and LangChain, but I have much more practice in backend.",
+  "next": [
+   "What AI experience do you have?",
+   "What are your strengths?"
+  ]
+ },
+ {
+  "id": "best",
+  "asks": [
+   "what is your best project",
+   "what project are you most proud of",
+   "what is your strongest project",
+   "which project should i look at first",
+   "what is your biggest project",
+   "show me a project",
+   "your favorite project",
+   "what is your most important project"
+  ],
+  "answer": "M3allem.ma. It helps people in Morocco book a home cleaner they can trust. We were five, and I was tech lead and backend developer: architecture, database, accounts and safe login.",
+  "more": "In M3allem.ma, passwords are hashed with Argon2id. Access tokens last 15 minutes, and the refresh token sits in a protected cookie and changes each time it's used. People can also sign in with Google.",
+  "next": [
+   "What was your hardest problem?",
+   "What did you do in M3allem.ma?"
+  ]
+ },
+ {
+  "id": "projects",
+  "asks": [
+   "show me your projects",
+   "your projects",
+   "projects",
+   "what projects have you done",
+   "what have you built",
+   "list your projects",
+   "tell me about your projects",
+   "how many projects",
+   "what are your projects",
+   "show me your work",
+   "portfolio projects",
+   "vos projets"
+  ],
+  "answer": "The main ones: M3allem.ma (booking a home cleaner), VeriClaim (car insurance claims with AI), Webserv (a web server in C++98), Minishell (a Unix shell in C), Inception (Docker infrastructure) and cub3D (a 3D engine in C). InsightAI is a personal project I'm still designing.",
+  "next": [
+   "What's your best project?",
+   "What is VeriClaim?",
+   "What is Webserv?"
+  ]
+ },
+ {
+  "id": "hard",
+  "asks": [
+   "what was your hardest problem",
+   "what is the hardest thing you built",
+   "biggest challenge",
+   "tell me about a challenge you faced",
+   "a difficult bug you solved",
+   "a problem you solved",
+   "what was the most difficult part",
+   "how do you solve problems",
+   "a time you faced a difficulty"
+  ],
+  "answer": "Making Google sign-in safe in M3allem.ma. The server has to be sure that the person who comes back from Google is the one who left. I solved it with a signed state and a nonce, both checked on return.",
+  "next": [
+   "What's your best project?",
+   "Do you know about security?"
+  ]
+ },
+ {
+  "id": "team",
+  "asks": [
+   "are you good at working in a team",
+   "teamwork",
+   "team work",
+   "have you worked in a team",
+   "are you a team player",
+   "do you like working in a team",
+   "teamwork experience",
+   "do you prefer to work alone or in a team",
+   "how do you collaborate",
+   "do you work well with others",
+   "travail en équipe"
+  ],
+  "answer": "Yes. M3allem.ma was a team of five, VeriClaim was a hackathon team project, and I built Webserv and Minishell in teams of two. At 1337, students also review each other's code all the time.",
+  "next": [
+   "Do you have leadership experience?",
+   "What's your best project?"
+  ]
+ },
+ {
+  "id": "lead",
+  "asks": [
+   "do you have leadership experience",
+   "have you led a team",
+   "were you tech lead",
+   "have you managed people",
+   "leadership",
+   "are you a leader"
+  ],
+  "answer": "Yes, on the technical side. I was tech lead of M3allem.ma, a team of five, from August to November 2026. I was responsible for the architecture and the backend, including the database, accounts and login.",
+  "next": [
+   "What did you do in M3allem.ma?"
+  ]
+ },
+ {
+  "id": "experience",
+  "asks": [
+   "do you have any experience",
+   "experience",
+   "what is your experience",
+   "do you have work experience",
+   "have you worked before",
+   "years of experience",
+   "have you done an internship before",
+   "professional experience",
+   "previous jobs",
+   "are you a junior",
+   "which companies have you worked for",
+   "expérience professionnelle"
+  ],
+  "answer": "My experience comes from projects. The biggest is M3allem.ma, where I was tech lead and backend developer for four months in a team of five. This would be my end-of-studies internship. My CV has the details.",
+  "next": [
+   "What's your best project?",
+   "Can I see your CV?"
+  ]
+ },
+ {
+  "id": "skills",
+  "asks": [
+   "what are your skills",
+   "what technologies do you know",
+   "what is your tech stack",
+   "what programming languages do you know",
+   "which languages do you code in",
+   "what can you do",
+   "technical skills",
+   "what tools do you use",
+   "which frameworks do you know",
+   "compétences"
+  ],
+  "answer": "Languages: TypeScript, JavaScript, Python, C and C++. Backend: Node.js, Fastify, REST APIs, PostgreSQL, Prisma and SQL. Systems: Linux, Docker, Nginx, Bash, Git and GitHub Actions. In AI I'm learning FastAPI, RAG, embeddings and LangChain.",
+  "next": [
+   "What AI experience do you have?",
+   "Have you used Docker?"
+  ]
+ },
+ {
+  "id": "backend",
+  "asks": [
+   "do you know backend",
+   "backend experience",
+   "can you build an api",
+   "have you built a rest api",
+   "what backend technologies do you use",
+   "do you know node",
+   "do you know fastify",
+   "do you know typescript",
+   "javascript experience"
+  ],
+  "answer": "Yes, it's my strongest area. I work with TypeScript, Node.js and Fastify, build REST APIs, and store data in PostgreSQL with Prisma. M3allem.ma's accounts and login are my work.",
+  "next": [
+   "What databases do you know?",
+   "Do you know about security?"
+  ]
+ },
+ {
+  "id": "database",
+  "asks": [
+   "what databases do you know",
+   "do you know sql",
+   "postgresql experience",
+   "have you designed a database",
+   "do you know prisma",
+   "have you used mariadb",
+   "postgres"
+  ],
+  "answer": "PostgreSQL with Prisma, SQL, and MariaDB. I was responsible for the database of M3allem.ma.",
+  "next": [
+   "Do you know backend?"
+  ]
+ },
+ {
+  "id": "security",
+  "asks": [
+   "do you know about security",
+   "authentication experience",
+   "have you done oauth",
+   "do you know jwt",
+   "how did you do the login",
+   "how do you store passwords",
+   "cybersecurity"
+  ],
+  "answer": "Yes, through authentication. In M3allem.ma I built password login with Argon2id, short-lived JWT access tokens, refresh tokens that change on each use, and Google sign-in protected by a signed state and a nonce.",
+  "next": [
+   "What was your hardest problem?"
+  ]
+ },
+ {
+  "id": "systems",
+  "asks": [
+   "do you know c",
+   "do you know c++",
+   "do you know linux",
+   "low level programming",
+   "systems programming",
+   "do you know bash",
+   "do you know networking",
+   "unix",
+   "tcp ip"
+  ],
+  "answer": "Yes. I wrote a Unix shell and a 3D engine in C, and an HTTP server in C++98. I work with Linux, Bash, Make, Nginx, HTTP, TLS and TCP/IP.",
+  "next": [
+   "What is Webserv?",
+   "What is Minishell?"
+  ]
+ },
+ {
+  "id": "docker",
+  "asks": [
+   "have you used docker",
+   "do you know docker",
+   "docker experience",
+   "devops experience",
+   "have you done deployment",
+   "do you know ci cd",
+   "github actions",
+   "containers",
+   "do you know nginx"
+  ],
+  "answer": "Yes. In Inception I built separate Nginx, WordPress and MariaDB containers with a private network, saved data and TLS. I also helped with the integration and Docker deployment of M3allem.ma, and I use GitHub Actions.",
+  "next": [
+   "What is Inception?"
+  ]
+ },
+ {
+  "id": "git",
+  "asks": [
+   "do you know git",
+   "do you use github",
+   "do you do code review",
+   "version control",
+   "do you write tests",
+   "agile",
+   "scrum"
+  ],
+  "answer": "I use Git and GitHub every day, and GitHub Actions for checks. Code review is part of how 1337 works: students review each other's projects.",
+  "next": [
+   "Have you worked in a team?"
+  ]
+ },
+ {
+  "id": "ai",
+  "asks": [
+   "what ai experience do you have",
+   "do you know ai",
+   "do you know machine learning",
+   "have you used llms",
+   "do you know rag",
+   "do you know langchain",
+   "have you trained a model",
+   "what do you know about artificial intelligence",
+   "embeddings",
+   "do you know fastapi",
+   "deep learning"
+  ],
+  "answer": "I'm learning it now: Python, FastAPI, RAG, embeddings and LangChain. I've already used it in VeriClaim, a hackathon team project where agents read an insurance claim, an image model looks at the photos, and the decision cites its proof.",
+  "next": [
+   "What is VeriClaim?",
+   "What is InsightAI?"
+  ]
+ },
+ {
+  "id": "python",
+  "asks": [
+   "do you know python",
+   "python experience",
+   "have you used python"
+  ],
+  "answer": "Yes. VeriClaim is in Python, and so is the API behind this chatbot, made with FastAPI. It's also what I use to learn AI.",
+  "next": [
+   "What AI experience do you have?"
+  ]
+ },
+ {
+  "id": "frontend",
+  "asks": [
+   "do you know react",
+   "frontend experience",
+   "do you know html css",
+   "can you do frontend",
+   "have you used react",
+   "web design"
+  ],
+  "answer": "This site is my frontend work, made with React, TypeScript and Three.js, and I know HTML and CSS. But backend is where I'm strongest and what I'm looking for.",
+  "next": [
+   "How was this site built?",
+   "Do you know backend?"
+  ]
+ },
+ {
+  "id": "study",
+  "asks": [
+   "where do you study",
+   "what did you study",
+   "what is your education",
+   "what school do you go to",
+   "what is 1337",
+   "what is 42",
+   "which university",
+   "what degree do you have",
+   "are you a student",
+   "when do you graduate",
+   "what year are you in",
+   "formation",
+   "common core"
+  ],
+  "answer": "I've studied software engineering at 1337 in Benguerir since 2024. It's part of UM6P and the 42 Network. You learn there by building projects and reviewing each other's code. I've finished the Common Core.",
+  "next": [
+   "What projects have you done?",
+   "Are you ready to work right now?"
+  ]
+ },
+ {
+  "id": "languages",
+  "asks": [
+   "what languages do you speak",
+   "do you speak english",
+   "do you speak arabic",
+   "how is your english",
+   "spoken languages",
+   "langues"
+  ],
+  "answer": "Arabic is my native language, I speak English, and my French is basic.",
+  "next": [
+   "Do you speak French?"
+  ]
+ },
+ {
+  "id": "french",
+  "asks": [
+   "do you speak french",
+   "how is your french",
+   "french level",
+   "can you work in french",
+   "parlez vous français",
+   "niveau de français"
+  ],
+  "answer": "My French is basic. I work best in English or Arabic.",
+  "next": [
+   "What languages do you speak?"
+  ]
+ },
+ {
+  "id": "contact",
+  "asks": [
+   "can we set up an interview",
+   "set up a meeting",
+   "can i call you",
+   "call",
+   "meeting",
+   "how can i contact you",
+   "what is your email",
+   "can we schedule an interview",
+   "can we have a call",
+   "how do i reach you",
+   "i want to talk to you",
+   "are you on linkedin",
+   "can i interview you",
+   "what is your phone number",
+   "what are the next steps",
+   "i want to hire you",
+   "comment vous contacter"
+  ],
+  "answer": "Write to me at iqorimane85@gmail.com, or use the LinkedIn button below. Both reach me directly.",
+  "next": [
+   "Can I see your CV?"
+  ]
+ },
+ {
+  "id": "cv",
+  "asks": [
+   "can i see your cv",
+   "do you have a resume",
+   "send me your cv",
+   "download cv",
+   "resume",
+   "where is your cv"
+  ],
+  "answer": "Yes, use the Download CV button at the bottom of this page.",
+  "next": [
+   "How can I contact you?"
+  ]
+ },
+ {
+  "id": "code",
+  "asks": [
+   "can i see your code",
+   "where is your github",
+   "do you have a github",
+   "link to your repositories",
+   "source code"
+  ],
+  "answer": "Yes. The GitHub button is at the bottom of this page, and some projects have a link to their code.",
+  "next": [
+   "What's your best project?"
+  ]
+ },
+ {
+  "id": "salary",
+  "asks": [
+   "what are your salary expectations",
+   "how much do you want to be paid",
+   "what salary do you want",
+   "how much do you cost",
+   "is the internship paid",
+   "expected pay",
+   "prétentions salariales"
+  ],
+  "answer": "I'd rather talk about that with you directly. Write to me at iqorimane85@gmail.com.",
+  "next": [
+   "How can I contact you?"
+  ]
+ },
+ {
+  "id": "agreement",
+  "asks": [
+   "do you have an internship agreement",
+   "does your school give a convention",
+   "convention de stage",
+   "who signs the internship agreement"
+  ],
+  "answer": "I'd rather confirm the paperwork with you directly. Write to me at iqorimane85@gmail.com.",
+  "next": [
+   "How long is the internship?"
+  ]
+ },
+ {
+  "id": "personal",
+  "asks": [
+   "how old are you",
+   "are you married",
+   "what is your religion",
+   "do you have children",
+   "what are your hobbies",
+   "what do you do in your free time",
+   "are you a man or a woman",
+   "do you have a driving licence"
+  ],
+  "answer": "I don't have that here. If it matters for the internship, write to me at iqorimane85@gmail.com.",
+  "next": [
+   "Tell me about yourself"
+  ]
+ },
+ {
+  "id": "future",
+  "asks": [
+   "where do you see yourself in five years",
+   "what are your goals",
+   "what are your career plans",
+   "what do you want to become",
+   "why do you want to work with us",
+   "why our company",
+   "what motivates you",
+   "why did you choose software engineering",
+   "why backend"
+  ],
+  "answer": "My direction is backend with AI on top. Writing a shell and a web server taught me what happens underneath, and backend work taught me to build on it. For my motivation about your company, ask me directly: iqorimane85@gmail.com.",
+  "next": [
+   "What AI experience do you have?"
+  ]
+ },
+ {
+  "id": "m3allem",
+  "asks": [
+   "what is m3allem",
+   "tell me about m3allem",
+   "what did you do in m3allem",
+   "what was your role in m3allem",
+   "m3allem.ma",
+   "the cleaner app"
+  ],
+  "answer": "M3allem.ma helps people in Morocco book a home cleaner they can trust. We were five, from August to November 2026. I was tech lead and backend developer: architecture, database, accounts, safe login, profiles and friendships. My teammates built the booking, the chat and the pages.",
+  "more": "Passwords are hashed with Argon2id. Access tokens last 15 minutes, and the refresh token sits in a protected cookie and changes each time it's used. People can also sign in with Google.",
+  "next": [
+   "What was your hardest problem?",
+   "Do you have leadership experience?"
+  ]
+ },
+ {
+  "id": "vericlaim",
+  "asks": [
+   "what is vericlaim",
+   "tell me about vericlaim",
+   "the insurance project",
+   "hackathon project",
+   "have you done a hackathon",
+   "hackshield",
+   "what did you do in vericlaim"
+  ],
+  "answer": "VeriClaim helps an insurer decide on a car claim and shows the proof behind each decision. We built it as a team at the HackShield 2026 hackathon.",
+  "more": "Agents read the claim form, the policy and the repair estimate. An image model (EfficientNet-B0) looks at the photos, BM25 search finds the contract clauses, and unclear cases go to a human.",
+  "next": [
+   "What AI experience do you have?"
+  ]
+ },
+ {
+  "id": "insightai",
+  "asks": [
+   "what is insightai",
+   "tell me about insightai",
+   "what are you working on now",
+   "current project",
+   "personal project",
+   "side project"
+  ],
+  "answer": "InsightAI is my personal project, and it's still at the design stage, so it isn't built yet. The plan is to search documents by meaning and answer with sources.",
+  "next": [
+   "What AI experience do you have?"
+  ]
+ },
+ {
+  "id": "webserv",
+  "asks": [
+   "what is webserv",
+   "tell me about webserv",
+   "the web server project",
+   "http server"
+  ],
+  "answer": "Webserv is a web server written from scratch in C++98, by a team of two. One thread handles many visitors at once, using epoll.",
+  "more": "It answers GET, HEAD, POST and DELETE requests, runs CGI scripts and reads chunked requests, all with non-blocking sockets.",
+  "next": [
+   "What is Minishell?"
+  ]
+ },
+ {
+  "id": "inception",
+  "asks": [
+   "what is inception",
+   "tell me about inception",
+   "the docker project",
+   "infrastructure project"
+  ],
+  "answer": "Inception is a small infrastructure in Docker: Nginx, WordPress and MariaDB, each in its own container, with a private network, saved data and TLS.",
+  "next": [
+   "What is Webserv?"
+  ]
+ },
+ {
+  "id": "minishell",
+  "asks": [
+   "what is minishell",
+   "tell me about minishell",
+   "the shell project"
+  ],
+  "answer": "Minishell is a Unix shell in C, built by a team of two. It runs commands with pipes, redirections, environment variables, builtins and signals.",
+  "next": [
+   "What is cub3D?"
+  ]
+ },
+ {
+  "id": "cub3d",
+  "asks": [
+   "what is cub3d",
+   "tell me about cub3d",
+   "the 3d game",
+   "raycasting",
+   "3d engine"
+  ],
+  "answer": "cub3D is a 3D engine in C. It turns a flat map into a view you can walk through, using raycasting.",
+  "next": [
+   "What is Minishell?"
+  ]
+ },
+ {
+  "id": "site",
+  "asks": [
+   "how was this site built",
+   "how did you make this website",
+   "what is this website made with",
+   "who made this website",
+   "how do the dots work",
+   "how does the camera work",
+   "is my camera recorded",
+   "do you save my picture",
+   "how does the eye tracking work",
+   "how does the hand tracking work"
+  ],
+  "answer": "This site is React and TypeScript, with WebGL for the dots and Three.js for the project films. Hands and eyes are followed inside your own browser with MediaPipe. No camera picture is saved or sent.",
+  "next": [
+   "How was this chatbot built?"
+  ]
+ },
+ {
+  "id": "chatbot",
+  "asks": [
+   "how was this chatbot built",
+   "how do you work",
+   "how does this chatbot work",
+   "did iman build this chatbot",
+   "why did you build a chatbot",
+   "what model do you use"
+  ],
+  "answer": "I built it to make it easier to learn about me, without needing an interview first. It's a small Python API made with FastAPI, and it only uses facts I wrote about myself.",
+  "next": [
+   "Can I see your code?"
+  ]
+ },
+ {
+  "id": "thanks",
+  "asks": [
+   "thank you so much",
+   "many thanks",
+   "thank you",
+   "thanks",
+   "thanks a lot",
+   "great thank you",
+   "merci",
+   "perfect",
+   "ok",
+   "cool",
+   "nice",
+   "good"
+  ],
+  "answer": "You're welcome. If you'd like to talk, write to me at iqorimane85@gmail.com.",
+  "next": [
+   "Can I see your CV?"
+  ]
+ },
+ {
+  "id": "bye",
+  "asks": [
+   "bye",
+   "goodbye",
+   "see you",
+   "have a nice day",
+   "au revoir"
+  ],
+  "answer": "Goodbye, and thanks for the visit."
+ },
+ {
+  "id": "questions",
+  "asks": [
+   "do you have any questions for us",
+   "do you have questions",
+   "any questions for me",
+   "what would you like to ask us"
+  ],
+  "answer": "I'll keep those for our real conversation. Write to me at iqorimane85@gmail.com and we'll plan it.",
+  "next": [
+   "Can I see your CV?"
+  ]
+ },
+ {
+  "id": "help",
+  "asks": [
+   "what can i ask",
+   "what can you tell me",
+   "help",
+   "what do you know",
+   "what questions can i ask"
+  ],
+  "answer": "Anything you'd ask in a first interview: availability, projects, skills, teamwork, studies, languages, or how to reach me.",
+  "next": [
+   "Are you ready to work right now?",
+   "What's your best project?",
+   "What are your skills?"
+  ]
+ },
+ {
+  "id": "more",
+  "asks": [
+   "tell me more",
+   "more details",
+   "can you explain more",
+   "go on",
+   "give me more information",
+   "how does it work",
+   "and then",
+   "explain it",
+   "details"
+  ],
+  "answer": "About what? You can ask about a project, my skills or my availability.",
+  "next": [
+   "What's your best project?",
+   "What are your skills?"
+  ]
+ }
+]
