@@ -1,5 +1,5 @@
 // Documents are cut into passages, the passages become a galaxy, and a question finds its neighbours.
-import { THREE, COLD, DIM, RED, add, alpha, beam, box, during, ease, frame, glass, glow, light, mix, rnd, spark, stretch, words, writing, type FilmPlan } from "./kit";
+import { THREE, COLD, DIM, RED, add, alpha, beam, box, during, ease, frame, fromBlender, glass, glow, light, mix, rnd, spark, spring, stretch, words, writing, type FilmPlan } from "./kit";
 
 const SHEETS = 5, ROWS = 12, COLS = 8, MANY = SHEETS * ROWS * COLS, GROUPS = 8;
 type P = [number, number, number];
@@ -11,6 +11,10 @@ export const insightai: FilmPlan = {
   build() {
     const root = new THREE.Group(), hud = new THREE.Group();
     const sheets = Array.from({ length: SHEETS }, (_, i) => { const g = add(root, new THREE.Group()), back = add(g, box(2.7, 3.6, 0.03, glass({ color: 0x0d1316, transparent: true, opacity: 0.8 }))), edge = add(g, frame(2.7, 3.6, 0.014)), text = add(g, writing(2.7, 3.6, 16, i * 50, ["Report", "Notes", "Contract", "Manual", "Study"][i]), 0, 0, 0.025); return { g, back, edge, text }; });
+    // the book they come from, from tools/blender/props.py. Its cover turns around its left side
+    const book = add(root, new THREE.Group()), lid = add(book, new THREE.Group(), -1.35, 0, 0.03), title = add(lid, words("Your documents", 0.27), 1.35, 0.35, 0.05);
+    const looks = { Leather: glass({ color: 0x1a242a, roughness: 0.4 }), Paper: glass({ color: 0xb9ccd6, roughness: 0.7, metalness: 0.1, envMapIntensity: 0.5 }), Edge: light(COLD, 0.9), Dark: light(DIM) };
+    fromBlender("insightai", looks, (part) => { book.add(part("Book")); lid.add(part("Cover")); });
     const cut = add(root, frame(3, 0.001, 0.014, RED));
     const bits = new THREE.InstancedMesh(new THREE.BoxGeometry(0.3, 0.075, 0.012), new THREE.MeshBasicMaterial({ toneMapped: false }), MANY); bits.frustumCulled = false; root.add(bits);
     const suns = CENTRES.map((c) => add(root, glow(2.6, COLD, 0.2), ...c));
@@ -31,7 +35,8 @@ export const insightai: FilmPlan = {
       root, hud,
       draw(t) {
         const sky = ease(t, 4, 6.4), answer = ease(t, 12.4, 13.6), split = ease(t, 2, 3.4);
-        sheets.forEach(({ g, back, edge, text }, i) => { const come = ease(t, i * 0.22, 1.3 + i * 0.22); g.position.set((i - 2) * 0.35 * come, mix(-6, 0, come), (2 - i) * 1.05); g.visible = sky < 1; (back.material as THREE.Material).opacity = 0.8 * (1 - sky); alpha(edge, 0.9 * (1 - sky)); alpha(text, 1 - split); });
+        sheets.forEach(({ g, back, edge, text }, i) => { const come = ease(t, 0.95 + i * 0.12, 1.75 + i * 0.12); g.position.set((i - 2) * 0.35 * come, 0, mix(-0.2, (2 - i) * 1.05, come)); g.scale.setScalar(mix(0.92, 1, come)); g.visible = come > 0 && sky < 1; (back.material as THREE.Material).opacity = 0.8 * (1 - sky); alpha(edge, 0.9 * (1 - sky)); alpha(text, 1 - split); });
+        const shut = ease(t, 1.5, 2.4), show = spring(t, 0, 0.9); book.visible = shut < 1; book.scale.setScalar(Math.max(0.001, show)); book.position.set(0, -shut * 6, -shut); lid.rotation.y = -ease(t, 0.5, 1.5) * 2.7; title.say(1 - ease(t, 0.7, 1));
         cut.visible = t > 1.9 && t < 3.5; cut.position.set(0, mix(1.8, -1.8, split), 2.2);
         bits.visible = t > 1.9;
         for (let i = 0; i < MANY; i++) {

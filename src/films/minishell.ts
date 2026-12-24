@@ -1,5 +1,5 @@
 // A command is typed, cut into parts, and becomes two machines joined by a glass pipe.
-import { THREE, COLD, RED, add, alpha, box, cage, clamp, during, ease, frame, glass, glow, light, mix, paint, ring, slab, spark, spring, words, type FilmPlan } from "./kit";
+import { THREE, COLD, RED, add, alpha, box, cage, clamp, during, ease, frame, fromBlender, glass, glow, light, mix, paint, ring, slab, spark, spring, words, type FilmPlan } from "./kit";
 
 const PARTS: [string, number, boolean, string][] = [["ls", 0.72, false, "command"], ["|", 0.42, true, "pipe"], ["wc -l", 1.3, false, "command"], [">", 0.48, true, "redirect"], ["n", 0.48, false, "file"]];
 const FILES = ["a.c", "b.c", "c.c", "d.c"];
@@ -16,10 +16,16 @@ export const minishell: FilmPlan = {
     });
     // the two processes
     const machines = [-1, 1].map((s) => {
-      const g = add(root, new THREE.Group(), s * 1.95, -0.25, 0); add(g, box(1.5, 1.7, 1.5, glass({ color: 0x0c1215, roughness: 0.06, transparent: true, opacity: 0.55 }))); const edge = add(g, cage(1.5, 1.7, 1.5, 0.025));
-      const core = add(g, new THREE.Group()), gears = [0.62, 0.5, 0.38, 0.26].map((r, i) => { const h = add(core, ring(r, 0.03, i === 1 ? RED : COLD, 5)); return h; }), heart = add(core, glow(1.7, COLD, 0.5));
+      const g = add(root, new THREE.Group(), s * 1.95, -0.25, 0); const core = add(g, new THREE.Group(), 0, 0, 0.34), gears = [[-0.2, 0.2], [0.33, -0.33], [-0.32, -0.46]].map(([x, y]) => add(core, new THREE.Group(), x, y, 0)), heart = add(core, glow(2.2, COLD, 0.5), 0, 0, -0.5);
+      const lamp = light(COLD);
       const name = add(g, words(s < 0 ? "process 1" : "process 2", 0.24, "#9ba7ad"), 0, -1.1, 0.75);
-      return { g, edge, gears, heart, name };
+      return { g, lamp, gears, heart, name };
+    });
+    // the machines and the pipe, from tools/blender/props.py
+    const looks = { Metal: glass({ color: 0x33434d, roughness: 0.24 }), Panel: glass({ color: 0x0c1215, roughness: 0.3 }), Edge: light(COLD, 0.95), Dark: glass({ color: 0x020304, roughness: 0.7 }), Gear: glass({ color: 0x5a7280, roughness: 0.3, metalness: 0.7 }) };
+    fromBlender("minishell", looks, (part) => {
+      for (const m of machines) { m.g.add(part("Machine")); m.gears.forEach((h, i) => { const wheel = add(h, part(i ? "GearB" : "GearA")); if (i === 2) wheel.scale.setScalar(0.72); }); m.g.traverse((o) => { const x = o as THREE.Mesh; if (x.isMesh && (x.material as THREE.Material).name === "Film Lamp") x.material = m.lamp; }); }
+      pipe.add(part("Pipe"));
     });
     const pipe = add(root, new THREE.Group(), 0, -0.25, 0), tube = add(pipe, new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 2.4, 48, 1, true), glass({ color: 0x6f8c9b, roughness: 0.03, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false }))); tube.rotation.z = Math.PI / 2;
     const hoops = Array.from({ length: 9 }, (_, i) => { const h = add(pipe, ring(0.43, 0.016), -1.1 + i * 0.275, 0, 0); h.rotation.y = Math.PI / 2; return h; });
@@ -46,14 +52,14 @@ export const minishell: FilmPlan = {
         });
         caret.position.x = last + 0.1; alpha(caret, t < 3.7 && Math.floor(t * 2.6) % 2 ? 1 : typed > 0 && typed < 1 ? 1 : 0);
 
-        machines.forEach(({ g, edge, gears, heart, name }, i) => { const k = spring(t, 7 + i * 0.25, 8.3 + i * 0.25), busy = t > 8 && t < (i ? 12.4 : 12); g.visible = t > 7; g.scale.setScalar(Math.max(0.001, k)); alpha(edge, 1); gears.forEach((h, n) => { const v = busy ? t : 12.2; h.rotation.set(v * (0.7 + n * 0.35) * (n % 2 ? 1 : -1), v * (0.5 + n * 0.3), 0); }); alpha(heart, busy ? 0.45 + 0.25 * Math.sin(t * 9) : 0.12); name.say(run * (1 - end * i)); });
+        machines.forEach(({ g, lamp, gears, heart, name }, i) => { const k = spring(t, 7 + i * 0.25, 8.3 + i * 0.25), busy = t > 8 && t < (i ? 12.4 : 12); g.visible = t > 7; g.scale.setScalar(Math.max(0.001, k)); lamp.color.setHex(busy ? RED : COLD); gears.forEach((h, n) => { h.rotation.z = [1, -1.4, -2][n] * Math.min(t, 12.2) * 1.3; }); alpha(heart, busy ? 0.45 + 0.25 * Math.sin(t * 9) : 0.12); name.say(run * (1 - end * i)); });
         pipe.visible = run > 0.3; pipe.scale.x = Math.max(0.001, ease(t, 7.7, 8.5)); hoops.forEach((h, i) => { const on = Math.abs(((t * 0.75) % 1) * 9 - i) < 0.7 && t < 12.3; paint(h, on ? 0xffffff : COLD); alpha(h, on ? 0.9 : 0.28); });
         files.forEach((g, i) => { const u = (t - 8.4 - i * 0.78) / 1.25; g.visible = u > 0 && u < 1; g.position.set(mix(-1.7, 1.6, u), -0.25 + Math.sin(t * 5 + i) * 0.03, 0); g.rotation.set(Math.sin(t * 2 + i) * 0.15, 0.25 + Math.sin(t * 3 + i) * 0.2, 0); g.scale.setScalar(1.2 * Math.min(1, Math.min(u, 1 - u) * 6)); });
         const count = clamp(Math.floor((t - 9.5) / 0.78) + 1, 0, 4), drop = ease(t, 12.1, 13.2); counts.forEach((c, n) => c.say(run > 0.9 && n === count && drop < 0.05 ? 1 : 0));
         file.visible = end > 0; file.position.set(1.95, mix(-4.6, -2.05, end), 0.5); four.say(drop > 0.7 ? 1 : 0); alpha(shine, Math.max(0, 0.7 - Math.abs(t - 13.05) * 1.3) + (t > 13 ? 0.12 : 0));
         drops.forEach((d, i) => { const u = (t * 0.95 + i / 9) % 1; d.visible = t > 12 && t < 13.4; d.position.set(1.95 + Math.sin(i * 7) * 0.2 * (1 - u), mix(-0.9, -1.8, u), 0.6); });
         T.say(ease(t, 13.6, 14), ease(t, 13.6, 14.8));
-        return { yaw: mix(mix(-0.22 + t * 0.03, -0.42, split), 0.34 + Math.sin(t * 0.3) * 0.1, run), pitch: mix(0.05, 0.2, split), y: -end * 0.25, wide: mix(1, 0.94, run) };
+        return { yaw: mix(mix(-0.22 + t * 0.03, -0.42, split), 0.34 + Math.sin(t * 0.3) * 0.1, run), pitch: mix(0.05, 0.2, split), y: -end * 0.25, wide: mix(1, 1.08, run) };
       },
     };
   },

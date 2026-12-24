@@ -2,6 +2,8 @@
 // A film is drawn from its time alone, so it can start anywhere.
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { ease } from "../engine/pen";
 
 export { THREE, ease };
@@ -133,3 +135,19 @@ export const writing = (w: number, h: number, lines: number, seed = 0, title = "
     for (let k = 0; x < W * (0.62 + rnd(seed + i) * 0.28); k++) { const long = W * (0.05 + rnd(seed + i * 9 + k) * 0.13); g.fillRect(x, y, Math.min(long, W * 0.91 - x), high); x += long + W * 0.025; }
   }
 });
+
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), files: Record<string, Promise<THREE.Group>> = {};
+/** What the film being built still waits for. */
+export const waiting: Promise<unknown>[] = [];
+/** The parts of a model made in Blender (tools/blender). Each Blender material gets the look with the same name. */
+export type Parts = (name: string) => THREE.Group;
+export function fromBlender(file: string, looks: Record<string, THREE.Material>, use: (part: Parts) => void) {
+  files[file] ??= loader.loadAsync(`/models/${file}.glb`).then((f) => f.scene);
+  waiting.push(files[file].then((scene) => use((name) => {
+    const g = new THREE.Group(), found = scene.getObjectByName(name);
+    if (!found) throw new Error(`${file}.glb has no ${name}`);
+    g.add(found.clone()); // a copy: one part can be used many times
+    g.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) m.material = looks[(m.material as THREE.Material).name.replace("Film ", "")] ?? m.material; });
+    return g;
+  })).catch((e) => console.error(`The film model ${file} did not load`, e)));
+}

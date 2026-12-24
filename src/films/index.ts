@@ -1,5 +1,5 @@
 // Shows the project films in real 3D. Loaded only after the page is up, so the start stays fast.
-import { THREE, type FilmPlan, type Reel } from "./kit";
+import { THREE, waiting, type FilmPlan, type Reel } from "./kit";
 import { vericlaim } from "./vericlaim";
 import { m3allem } from "./m3allem";
 import { insightai } from "./insightai";
@@ -52,7 +52,7 @@ export function createFilms(canvas: HTMLCanvasElement): Films {
   scene.add(key);
 
   const reels: Record<string, Reel> = {};
-  let width = 1, height = 1, live = "";
+  let width = 1, height = 1, live = "", gone = false;
   const reel = (name: string) => {
     if (!reels[name]) {
       const r = (reels[name] = PLANS[name].build());
@@ -75,11 +75,17 @@ export function createFilms(canvas: HTMLCanvasElement): Films {
       if (reels[name] || !PLANS[name]) return;
       const r = reel(name);
       r.draw(0);
-      scene.add(r.root); hud.add(r.hud);
-      renderer.compile(scene, camera);
-      const load = (o: THREE.Object3D) => { const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; for (const t of [m?.map, m?.emissiveMap]) if (t) renderer.initTexture(t); };
-      r.root.traverse(load); r.hud.traverse(load);
-      if (live !== name) { scene.remove(r.root); hud.remove(r.hud); }
+      const warm = () => {
+        if (gone) return;
+        scene.add(r.root); hud.add(r.hud);
+        renderer.compile(scene, camera);
+        const load = (o: THREE.Object3D) => { const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; for (const t of [m?.map, m?.emissiveMap]) if (t) renderer.initTexture(t); };
+        r.root.traverse(load); r.hud.traverse(load);
+        if (live !== name) { scene.remove(r.root); hud.remove(r.hud); }
+      };
+      warm();
+      const models = waiting.splice(0);
+      if (models.length) Promise.all(models).then(warm); // again with the models, so the first look at them doesn't stutter
     },
     draw(name, t, at, scale, leanX, leanY) {
       const r = reel(name);
@@ -98,6 +104,6 @@ export function createFilms(canvas: HTMLCanvasElement): Films {
       hud.scale.set(wide, wide, 1);
       renderer.render(scene, camera);
     },
-    destroy() { renderer.dispose(); },
+    destroy() { gone = true; renderer.dispose(); },
   };
 }

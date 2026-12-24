@@ -204,8 +204,43 @@ def shoot(path, at, look=(0, 0, 1.6)):
     cam.location = at; cam.rotation_euler = (Vector(look) - Vector(at)).to_track_quat("-Z", "Y").to_euler()
     scene.render.filepath = path; bpy.ops.render.render(write_still=True, scene=scene.name)
 
-def export(path):
-    for o in scene.objects: o.select_set(o in people)
-    bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, use_active_scene=True, export_yup=True, export_texcoords=False, export_animations=False)
+def dots(path, face_gap=0.0155, gap=0.031):
+    """The person as points of light: where each one is, which way the surface faces there, and how bright it is.
+    No two dots are closer than the gap, so the picture stays clean and not noisy like random dots.
+    The file is all the positions (3 x int16), then the normals and the tone (4 x int8). The site reads it in films/person.ts."""
+    from mathutils.bvhtree import BVHTree
+    rng = np.random.default_rng(7)
+    trees = [BVHTree.FromPolygons([v.co for v in o.data.vertices], [p.vertices for p in o.data.polygons]) for o in people]
+    tone = {"Skin": 0.9, "Hair": 0.42, "Shirt": 1.0, "Jacket": 0.5}
+    found = []
+    for o in people:
+        me = o.data; me.calc_loop_triangles()
+        name = me.materials[0].name.split(".")[0]
+        co = np.array([v.co for v in me.vertices]); no = np.array([v.normal for v in me.vertices]); tri = np.array([t.vertices for t in me.loop_triangles])
+        a, b, c = co[tri[:, 0]], co[tri[:, 1]], co[tri[:, 2]]
+        area = np.linalg.norm(np.cross(b - a, c - a), axis=1) / 2
+        mid = (a + b + c) / 3
+        face = (name == "Skin") & (mid[:, 2] > CHIN - 0.05) & (mid[:, 1] < 0)                # the face gets more dots
+        space = np.where(face, face_gap, gap * (0.75 if name in ("Skin", "Hair") else 1.0))
+        weight = area / space ** 2
+        pick = rng.choice(len(tri), int(weight.sum() * 6), p=weight / weight.sum())
+        u, v = rng.random(len(pick)), rng.random(len(pick)); flip = u + v > 1; u[flip], v[flip] = 1 - u[flip], 1 - v[flip]
+        w = 1 - u - v
+        p = a[pick] * w[:, None] + b[pick] * u[:, None] + c[pick] * v[:, None]
+        m = no[tri[pick, 0]] * w[:, None] + no[tri[pick, 1]] * u[:, None] + no[tri[pick, 2]] * v[:, None]
+        m /= np.linalg.norm(m, axis=1)[:, None]
+        grid, near = {}, [(x, y, z) for x in (-1, 0, 1) for y in (-1, 0, 1) for z in (-1, 0, 1)]
+        for q, d, far in zip(p, m, space[pick]):
+            if d[1] > 0.35: continue                                                       # the back is never seen
+            start = Vector(q) + Vector(d) * 0.012
+            if any(t.ray_cast(start, Vector(d), 0.25)[0] for t in trees): continue         # inside the clothes
+            cell = tuple(int(c // gap) for c in q)
+            if any(sum((a - b) ** 2 for a, b in zip(q, o)) < far * far for x, y, z in near for o in grid.get((cell[0] + x, cell[1] + y, cell[2] + z), ())): continue
+            grid.setdefault(cell, []).append(tuple(q))
+            found.append((q[0], q[2], -q[1], d[0], d[2], -d[1], tone[name]))               # turned for the site: Y up
+    found = np.array(found); rng.shuffle(found)
+    with open(path, "wb") as f:
+        f.write((found[:, :3] * 8000).round().astype("<i2").tobytes()); f.write((found[:, 3:] * 127).round().astype("i1").tobytes())
+    return len(found)
 
 result = {o.name: len(o.data.polygons) for o in people}

@@ -1,5 +1,5 @@
 // Three rooms, one behind the other. The camera flies through each door, then steps out to see them all.
-import { THREE, COLD, DIM, RED, add, alpha, box, cage, clamp, during, ease, frame, glass, glow, light, mix, paint, ring, rnd, sideWords, spark, words, writing, type FilmPlan } from "./kit";
+import { THREE, COLD, DIM, RED, add, alpha, box, cage, clamp, during, ease, frame, fromBlender, glass, glow, light, mix, paint, ring, rnd, sideWords, spark, words, writing, type FilmPlan } from "./kit";
 
 const GAP = 6, NAMES = ["Nginx", "WordPress", "MariaDB"], W = 4.6, H = 3.8, D = 4.4;
 
@@ -7,14 +7,12 @@ export const inception: FilmPlan = {
   build() {
     const root = new THREE.Group(), hud = new THREE.Group();
     const rooms = NAMES.map((name, n) => {
-      const g = add(root, new THREE.Group(), 0, 0, -n * GAP), wall = glass({ color: 0x26333b, roughness: 0.34, side: THREE.DoubleSide, transparent: true });
-      add(g, box(W, 0.06, D, wall), 0, -H / 2, 0); add(g, box(W, 0.06, D, wall), 0, H / 2, 0); add(g, box(0.06, H, D, wall), -W / 2, 0, 0); add(g, box(0.06, H, D, wall), W / 2, 0, 0);
-      const edges = add(g, cage(W, H, D, 0.03)), front = add(g, new THREE.Group(), 0, 0, D / 2), ribs: THREE.Mesh[] = [];
-      add(front, box((W - 2) / 2, H, 0.1, wall), -(W + 2) / 4, 0, 0); add(front, box((W - 2) / 2, H, 0.1, wall), (W + 2) / 4, 0, 0); add(front, box(2, H - 2.7, 0.1, wall), 0, H / 2 - (H - 2.7) / 2, 0);
+      const g = add(root, new THREE.Group(), 0, 0, -n * GAP), wall = glass({ color: 0x26333b, roughness: 0.4, side: THREE.DoubleSide, transparent: true }), post = glass({ color: 0x3b4d58, roughness: 0.28, transparent: true }), corner = light(COLD);
+      fromBlender("inception", { Steel: wall, Post: post, Edge: corner }, (part) => g.add(part("Container"))); // a shipping container, from tools/blender/props.py
+      const edges = add(g, cage(W, H, D, 0.012)), front = add(g, new THREE.Group(), 0, 0, D / 2), corners = corner;
       const door = add(front, frame(2, 2.7, 0.03), 0, -H / 2 + 1.35, 0.06);
-      for (let i = 1; i < 4; i++) for (const s of [-1, 1]) ribs.push(add(g, box(0.02, H, 0.02, light(DIM, 0.8)), (s * W) / 2.04, 0, -D / 2 + (i * D) / 4));
-      const tube = add(g, box(0.05, 0.03, D * 0.9, light(0xffffff)), 0, H / 2 - 0.06, 0), sign = add(front, words(name, 0.46), 0, H / 2 - 0.55, 0.08), outside = sideWords(g, name, 0.85, W / 2 + 0.06, 0.1);
-      return { g, wall, edges, door, ribs, tube, sign, outside };
+      const tube = add(g, box(0.05, 0.03, D * 0.9, light(0xffffff)), 0, H / 2 - 0.06, 0), sign = add(front, words(name, 0.46), 0, H / 2 - 0.55, 0.12), outside = sideWords(g, name, 0.85, W / 2 + 0.12, 0.1);
+      return { g, wall, post, corners, edges, door, tube, sign, outside };
     });
     // room 1: a heavy door and a lock that opens only for encrypted visits
     const gate = add(root, new THREE.Group(), 0, -H / 2 + 1.35, D / 2 - 0.12), leaf = [-1, 1].map((s) => { const g = add(gate, new THREE.Group()); add(g, box(1, 2.7, 0.14, glass({ color: 0x1b252b, roughness: 0.2 })), s * 0.5, 0, 0); for (let i = 0; i < 5; i++) add(g, box(0.8, 0.02, 0.02, light(DIM)), s * 0.52, -1 + i * 0.5, 0.08); return g; });
@@ -42,8 +40,9 @@ export const inception: FilmPlan = {
         rooms.forEach((r, n) => {
           const mine = n === 1, dead = mine ? crash : 0, o = 1 - ease(t, 15.2, 15.7) * (mine ? 1 - ease(t, 15.9, 16.4) : 0);
           r.g.position.y = mine ? (t < 15.8 ? -fall * fall * 0.35 : mix(3, 0, ease(t, 15.9, 16.8))) : 0; r.g.rotation.z = mine && t < 15.8 ? fall * 0.08 : 0;
-          (r.wall as THREE.Material).opacity = mix(0.94, 0.62, out) * o;
-          for (const m of [r.edges, r.door, ...r.ribs, r.tube]) { paint(m, dead > 0.5 ? RED : m === r.tube ? 0xffffff : r.ribs.includes(m) ? DIM : COLD); alpha(m, (mine ? flick : 1) * o * (dead > 0.5 && m === r.tube ? 0.05 : 1)); }
+          r.wall.transparent = r.post.transparent = o < 1; // solid steel is much cheaper to draw than see-through steel
+          r.wall.opacity = r.post.opacity = r.corners.opacity = o; r.corners.color.setHex(dead > 0.5 ? RED : COLD);
+          for (const m of [r.edges, r.door, r.tube]) { paint(m, dead > 0.5 ? RED : m === r.tube ? 0xffffff : COLD); alpha(m, (mine ? flick : 1) * o * (dead > 0.5 && m === r.tube ? 0.05 : 1)); }
           r.sign.say((1 - out) * o * clamp((z - (-n * GAP + D / 2) - 0.6) / 1.4 + (n ? 0 : 0.4))); r.outside.say(out * o * (dead > 0.5 ? 0.35 : 1));
         });
         const unlock = ease(t, 1.9, 2.5), slide = ease(t, 2.6, 3.4);
@@ -52,10 +51,11 @@ export const inception: FilmPlan = {
         if (out > 0.5) lock.visible = false;
         visits.forEach((v, i) => { const u = clamp((t - 0.2 - rnd(i) * 1.6) / 1.3), bad = i % 4 === 0, on = u > 0 && t < 3.6; v.visible = on && u < 1; const stop = bad && u > 0.72 ? (u - 0.72) * 5 : 0; v.position.set((rnd(i + 5) - 0.5) * 4 * (1 - u) + stop * (rnd(i) - 0.5) * 4, -0.55 + (rnd(i + 80) - 0.5) * 3 * (1 - u) - stop * 0.6, 7 - u * 4.6 + stop * 1.6); });
         const make = (i: number) => ease(t, 4.7 + i * 0.26, 5.6 + i * 0.26), gone = t > 14.6 && t < 16.3;
-        page.visible = t > 3 && !gone; alpha(pageEdge, 1);
+        page.visible = t > 3 && !gone; page.position.y = -0.15 + 3.6 * ease(t, 6.9, 7.8) * (1 - ease(t, 11.6, 12.6)); // it lifts, to let the camera pass
+        alpha(pageEdge, 1);
         pieces.forEach(({ g, x, y }, i) => { const k = make(i); g.visible = k > 0; g.position.set(mix((rnd(i) - 0.5) * 6, x, k), mix((rnd(i + 9) - 0.5) * 4, y, k), mix(2.4, 0.07, k)); g.rotation.set((1 - k) * 4 * rnd(i + 3), (1 - k) * 5, 0); });
         discs.forEach(({ g, r }, i) => { const on = Math.floor(t * 5) % 5 === i; paint(r, on ? RED : COLD); g.rotation.y = t * (i % 2 ? 0.4 : -0.3); g.position.x = on && out < 0.5 ? 0.06 : 0; });
-        flow.forEach((f, i) => { const k = (t * 0.45 + i / 14) % 1; f.visible = t > 7.6 && t < 13.6; f.position.set(Math.sin(k * 6 + i) * 0.35, 0.2 + Math.sin(k * Math.PI) * 0.7, mix(-2 * GAP + 0.6, -GAP - 0.6, i % 2 ? k : 1 - k)); });
+        flow.forEach((f, i) => { const k = (t * 0.45 + i / 14) % 1; f.visible = t > 7.6 && t < 13.6; f.position.set(Math.sin(k * 6 + i) * 0.35, 0.2 + Math.sin(k * Math.PI) * 0.7, mix(-2 * GAP + 0.6, -GAP - 0.6, i % 2 ? k : 1 - k)); if (f.position.z > z + 1.4) f.visible = false; }); // none right in front of the camera
         const vol = ease(t, 12.6, 13.6); volume.visible = vol > 0; volume.position.y = mix(-7, -3.35, vol); alpha(vEdge, vol); alpha(grains, vol * (0.7 + 0.2 * Math.sin(t * 3))); vName.say(vol);
         links.forEach((l, i) => { const n = 1 + (i % 2), k = (t * 0.7 + i / 10) % 1; l.visible = vol > 0.9 && !(n === 1 && t > 14.1 && t < 16.8); l.position.set((i % 5) * 0.3 - 0.6, mix(-H / 2, -2.9, i % 4 < 2 ? k : 1 - k), -n * GAP + 0.6); });
         T.down.say(during(t, 14.2, 15.8, 0.2)); T.back.say(during(t, 16.2, 18.3, 0.3), ease(t, 16.2, 17));

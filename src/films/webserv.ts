@@ -1,5 +1,5 @@
 // One eye watches every visitor at once. The server is the eye.
-import { THREE, COLD, DIM, RED, add, alpha, beam, box, card, during, ease, frame, glass, glow, mix, paint, ring, rnd, spark, stretch, words, writing, type FilmPlan } from "./kit";
+import { THREE, COLD, DIM, RED, add, alpha, beam, card, during, ease, frame, fromBlender, glass, glow, mix, paint, ring, rnd, spark, stretch, words, writing, type FilmPlan } from "./kit";
 
 const SEATS = 12, R = 1.32;
 
@@ -34,11 +34,13 @@ export const webserv: FilmPlan = {
     add(root, glow(6.5, COLD, 0.16), 0, 0, -1.4);
 
     const seats = Array.from({ length: SEATS }, (_, i) => {
-      const g = add(root, new THREE.Group()); add(g, box(0.92, 0.66, 0.05, glass({ color: 0x0d1316, roughness: 0.1 })));
-      const edge = add(g, frame(0.92, 0.66, 0.016)), page = add(g, writing(0.92, 0.66, 6, i * 30, "Page", [0]), 0, 0, 0.035), wait = add(g, card(0.92, 0.66, (c, w, h) => { c.strokeStyle = "rgba(200,222,234,.85)"; c.lineWidth = 6; c.beginPath(); c.arc(w / 2, h / 2, h * 0.17, 0, 4.4); c.stroke(); }), 0, 0, 0.035), lamp = add(g, glow(2, COLD, 0), 0, 0, 0.05);
+      const g = add(root, new THREE.Group());       const edge = add(g, frame(1, 0.74, 0.014), 0, 0, 0.018), page = add(g, writing(0.92, 0.66, 6, i * 30, "Page", [0]), 0, 0, 0.035), wait = add(g, card(0.92, 0.66, (c, w, h) => { c.strokeStyle = "rgba(200,222,234,.85)"; c.lineWidth = 6; c.beginPath(); c.arc(w / 2, h / 2, h * 0.17, 0, 4.4); c.stroke(); }), 0, 0, 0.035), lamp = add(g, glow(2, COLD, 0), 0, 0, 0.05);
       return { g, edge, page, wait, lamp, beam: add(root, beam(0.022, RED)), thread: add(root, beam(0.005, COLD)), parts: Array.from({ length: 5 }, () => add(root, spark(0.035))), sent: Array.from({ length: 3 }, () => add(root, spark(0.04, RED))) };
     });
-    const say = (s: string, y = -2.75, size = 0.36) => add(hud, words(s, size), 0, y, 0), T = { many: say("12 visitors, one server"), loop: say("poll()"), get: say("GET / HTTP/1.1"), ok: say("200 OK", -2.75, 0.5) };
+    // the visitors' laptops, from tools/blender/props.py
+    const looks = { Metal: glass({ color: 0x33424c, roughness: 0.26 }), Screen: glass({ color: 0x05080a, roughness: 0.08 }), Key: glass({ color: 0x0a0e11, roughness: 0.5 }) };
+    fromBlender("webserv", looks, (part) => seats.forEach((s) => add(s.g, part("Laptop"))));
+    const say = (s: string, y = -2.75, size = 0.36) => add(hud, words(s, size), 0, y, 0), T = { many: say("12 visitors, one server"), loop: say("Who is ready? (epoll)"), get: say("GET / HTTP/1.1"), ok: say("200 OK", -2.75, 0.5) };
 
     return {
       root, hud,

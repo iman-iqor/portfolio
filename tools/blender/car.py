@@ -162,8 +162,8 @@ def lay(view, a, b, lift):
         nor = -nor
     return p + nor * lift
 
-def patch(name, view, corners, mat, nu=14, nv=8, lift=0.004, bend=0.0):
-    """A four sided piece: corners go around. The rim is folded into the body, so it looks set in."""
+def patch(name, view, corners, mat, nu=24, nv=12, lift=0.004, bend=0.0):
+    """A four sided piece: corners go around. The rim lies almost on the body, so its edge stays straight."""
     c = [Vector(p) for p in corners]
     vs, fs = [], []
     for i in range(nu + 1):
@@ -172,7 +172,7 @@ def patch(name, view, corners, mat, nu=14, nv=8, lift=0.004, bend=0.0):
             p = (c[0] * (1 - u) + c[1] * u) * (1 - v) + (c[3] * (1 - u) + c[2] * u) * v
             p.y += bend * 4 * u * (1 - u) * v
             rim = i in (0, nu) or j in (0, nv)
-            vs.append(lay(view, p.x, p.y, -0.004 if rim else lift))
+            vs.append(lay(view, p.x, p.y, 0.0025 if rim else lift))
     for i in range(nu):
         for j in range(nv):
             a = i * (nv + 1) + j
@@ -225,8 +225,8 @@ for side, s in (("left", 1), ("right", -1)):
     # windows
     w1 = [(0.68, 0.915), (-0.33, 0.93), (-0.33, 1.338), (0.17, 1.312)]
     w2 = [(-0.39, 0.93), (-1.22, 0.985), (-0.94, 1.248), (-0.39, 1.338)]
-    keep(patch("Window", side, w1, GLASS, 20, 8)); keep(patch("Window", side, w2, GLASS, 18, 8))
-    keep(line("Trim", side, [(0.76, 0.895), (-0.36, 0.91), (-1.30, 0.97), (-0.95, 1.262), (-0.36, 1.350), (0.18, 1.325)], 0.016, CHROME, 0.006, True))
+    keep(patch("Window", side, w1, GLASS, 28, 14)); keep(patch("Window", side, w2, GLASS, 28, 14))
+    keep(line("Trim", side, [(0.76, 0.895), (-0.36, 0.91), (-1.30, 0.97), (-0.95, 1.262), (-0.36, 1.350), (0.18, 1.325)], 0.011, CHROME, 0.006, True))
     # doors
     keep(line("Gap", side, rounded([(0.74, 0.87), (0.80, 0.62), (0.76, 0.27), (-0.40, 0.27), (-0.38, 0.89)], 0.05), 0.014, BLACK, 0.0015, True))
     keep(line("Gap", side, [(-0.38, 0.27), (-0.80, 0.27), (-0.93, 0.42), (-0.98, 0.62), (-1.10, 0.80), (-1.12, 0.92)], 0.014, BLACK, 0.0015))
@@ -255,8 +255,8 @@ for side, s in (("left", 1), ("right", -1)):
     m.data.materials.append(BLACK); keep(m)
 
 keep(line("LampRear", "back", [(-0.79, 0.81), (-0.45, 0.795), (0.45, 0.795), (0.79, 0.81)], 0.022, RED, 0.016, step=0.03))
-keep(patch("Windscreen", "top", [(0.97, -0.70), (0.97, 0.70), (0.27, 0.52), (0.27, -0.52)], GLASS, 20, 12))
-keep(patch("RearWindow", "top", [(-1.50, -0.60), (-1.50, 0.60), (-0.86, 0.50), (-0.86, -0.50)], GLASS, 20, 12))
+keep(patch("Windscreen", "top", [(0.97, -0.70), (0.97, 0.70), (0.27, 0.52), (0.27, -0.52)], GLASS, 30, 18))
+keep(patch("RearWindow", "top", [(-1.50, -0.60), (-1.50, 0.60), (-0.86, 0.50), (-0.86, -0.50)], GLASS, 30, 18))
 keep(patch("Grille", "front", [(-0.42, 0.27), (0.42, 0.27), (0.36, 0.47), (-0.36, 0.47)], BLACK, 16, 6, 0.004))
 for z in (0.315, 0.365, 0.415):
     keep(line("Slat", "front", [(-0.38, z), (0.38, z)], 0.012, CHROME, 0.012))
@@ -379,6 +379,6 @@ def export(path):
     for o in scene.objects:
         o.select_set(studio not in o.users_collection)
     bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, use_active_scene=True, export_yup=True,
-        export_texcoords=False, export_animations=False, export_morph=True, export_morph_normal=True, export_cameras=False, export_lights=False)
+        export_texcoords=False, export_animations=False, export_morph=True, export_morph_normal=True, export_cameras=False, export_lights=False, export_meshopt_compression_enable=True)
 
 result = {"tris": {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in [body] + details + [w]}}
