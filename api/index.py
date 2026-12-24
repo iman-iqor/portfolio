@@ -18,10 +18,12 @@ from typing import Deque, Dict, List, Literal, Optional
 from fastapi import FastAPI, Request
 from pydantic import BaseModel, Field
 
-try:
-    import anthropic
-except ImportError:  # the prepared answers don't need it
-    anthropic = None
+anthropic = None
+if os.environ.get("ANTHROPIC_API_KEY"):  # it is slow to load, and the prepared answers don't need it
+    try:
+        import anthropic
+    except ImportError:
+        pass
 
 ANSWERS = json.loads((Path(__file__).parent / "answers.json").read_text(encoding="utf-8"))
 EMAIL = "iqorimane85@gmail.com"
@@ -139,7 +141,7 @@ Answer the question first, in one to three short sentences. Use simple words and
 Facts about Iman:
 {FACTS}"""
 
-claude = anthropic.Anthropic(timeout=15.0, max_retries=1) if anthropic and os.environ.get("ANTHROPIC_API_KEY") else None
+claude = anthropic.Anthropic(timeout=15.0, max_retries=1) if anthropic else None
 visits: Dict[str, Deque[float]] = defaultdict(deque)
 
 

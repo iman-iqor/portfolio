@@ -114,9 +114,10 @@ h2 { font-size: clamp(1.9rem, 3.7vw, 3.4rem); line-height: 1.1; letter-spacing: 
 .invite p { font-size: 15px; line-height: 1.5; color: var(--soft); }
 .invite .big { font-size: 20px; font-weight: 500; color: var(--text); }
 .invite p + p { margin-top: 2px; }
-.invite .choices { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
-.invite[data-on="false"] .primary { animation: call 2.6s infinite; }
-@keyframes call { 0% { box-shadow: 0 0 0 0 rgb(255 59 48 / .75); } 55%, 100% { box-shadow: 0 0 0 13px rgb(255 59 48 / 0); } }
+.invite .primary { margin-top: 12px; }
+.invite .primary { position: relative; }
+.invite[data-on="false"] .primary::after { content: ""; position: absolute; inset: -1px; border: 3px solid var(--signal); border-radius: 5px; pointer-events: none; will-change: transform, opacity; animation: call 2.6s infinite; }
+@keyframes call { 0% { opacity: .8; transform: none; } 55%, 100% { opacity: 0; transform: scale(1.15, 1.5); } }
 .invite .note { grid-column: 1 / -1; margin-top: 12px; font-size: 14px; }
 .invite .box { fill: #000; stroke: var(--line); }
 .invite .rec, .invite .red { fill: var(--signal); }
@@ -187,20 +188,6 @@ button:disabled { opacity: .55; cursor: default; }
 .camera > div:last-child { display: flex; gap: 8px; }
 .camera button { flex: 1; justify-content: center; padding: 0 10px; font-size: 14px; }
 
-/* ---------- eye tracking ---------- */
-.gaze { position: fixed; z-index: 6; left: -23px; top: -23px; width: 46px; height: 46px; border: 2px solid var(--signal); border-radius: 50%; opacity: 0; pointer-events: none; transition: transform .1s linear, opacity .3s; }
-.learning { position: fixed; inset: 0; z-index: 8; background: rgb(5 6 7 / .93); }
-.learning p { position: absolute; left: 50%; top: 27%; width: min(460px, 80vw); transform: translateX(-50%); text-align: center; font-size: 19px; line-height: 1.5; }
-.learning button { position: absolute; left: 50%; bottom: 22%; transform: translateX(-50%); }
-.learning i { position: absolute; width: 0; height: 0; transition: left .4s, top .4s; }
-.learning b { position: absolute; left: -13px; top: -13px; width: 26px; height: 26px; border-radius: 50%; background: var(--signal); border: 9px solid var(--text); animation: shrink 1.3s .4s both; }
-@keyframes shrink { from { transform: scale(1.9); } to { transform: scale(.8); } }
-/* what they look at moves */
-[data-looked] { animation: jiggle 2.4s infinite; }
-.stage[data-looked] { animation-name: drift; }
-@keyframes jiggle { 0%, 28%, 100% { transform: none; } 4% { transform: translateX(-5px) rotate(-.9deg); } 9% { transform: translateX(5px) rotate(.9deg); } 14% { transform: translateX(-3px) rotate(-.5deg); } 19% { transform: translateX(3px) rotate(.5deg); } 24% { transform: translateX(-1px); } }
-@keyframes drift { 0%, 30%, 100% { transform: none; } 6% { transform: translateX(-8px); } 13% { transform: translateX(8px); } 20% { transform: translateX(-4px); } 26% { transform: translateX(2px); } }
-
 /* ---------- the dial: a ring of memories ---------- */
 .dial { position: fixed; z-index: 4; right: calc(var(--edge) - 20px); bottom: 18px; width: 196px; perspective: 560px; pointer-events: none; }
 .orbit { border-radius: 50%; background: radial-gradient(closest-side, rgb(5 6 7 / .9) 84%, transparent 85%); transform: rotateX(calc(32deg - var(--y, 0) * 16deg)) rotateY(calc(-16deg + var(--x, 0) * 20deg)); transition: transform .25s ease-out; }
@@ -248,7 +235,7 @@ button:disabled { opacity: .55; cursor: default; }
   section { width: auto; margin: 0 var(--edge); min-height: 62svh; padding: 34px 0 60px; justify-content: flex-start; scroll-margin-top: 50svh; }
   #work { scroll-margin-top: 50svh; }
   .lead { margin-top: 18px; }
-  .mirror, .eyes-too { display: none !important; } /* a phone is too small to tell what the eyes are on */
+  .mirror { display: none; }
   .invite { grid-template-columns: 1fr; gap: 14px; }
   .invite svg { max-width: 250px; margin: auto; }
   .notice { left: var(--edge); }
@@ -265,5 +252,4 @@ button:disabled { opacity: .55; cursor: default; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
   .word span { color: var(--text) !important; }
-  [data-looked]:not(.stage) { outline: 2px solid var(--signal); outline-offset: 6px; } /* no movement: a red frame instead */
 }

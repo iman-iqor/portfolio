@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Ask } from "./components/Ask";
 import { CameraPanel } from "./components/CameraPanel";
 import { Dial } from "./components/Dial";
-import { EyesPanel } from "./components/EyesPanel";
 import { Invite } from "./components/Invite";
 import { Opening } from "./components/Opening";
 import { Title } from "./components/Title";
@@ -15,8 +14,6 @@ import { Sound } from "./engine/sound";
 
 const CV = "/Iman_Iqor_CV.pdf";
 const CAMERA_NOTE = "The picture stays on your device and is never saved.";
-const HAND_ON = "The mirror is on. Open your fist for the next page, flick your hand down to go back.";
-const EYES_ON = "Eye tracking is on. Whatever you look at moves a little.";
 const LABELS: Record<string, string> = {
   coding: "Iman coding in the 1337 cluster, drawn in dots",
   portrait: "Portrait of Iman in dots",
@@ -31,7 +28,6 @@ export function App() {
   const [playing, setPlaying] = useState(!calm);
   const [sound, setSound] = useState(Sound.on);
   const [camera, setCamera] = useState<"off" | "asking" | "on">("off");
-  const [follow, setFollow] = useState<"hand" | "eyes">("hand"); // what the camera is used for
   const [you, setYou] = useState(false);
   const [opening, setOpening] = useState(!calm);
   const [note, setNote] = useState(CAMERA_NOTE);
@@ -78,17 +74,14 @@ export function App() {
     setNote(CAMERA_NOTE);
   }, []);
 
-  async function cameraOn(what: "hand" | "eyes") {
-    setFollow(what);
-    setYou(false);
-    if (camera === "on") { setNote(what === "eyes" ? EYES_ON : HAND_ON); return; }
+  async function cameraOn() {
     setCamera("asking");
     setNote("Your browser is asking to use your camera.");
     try {
       await Mirror.start(cameraOff);
       Sound.glitch(0.2);
       setCamera("on");
-      setNote(what === "eyes" ? EYES_ON : HAND_ON);
+      setNote("The mirror is on. Open your fist for the next page, flick your hand down to go back.");
     } catch (err) {
       const name = (err as Error).name;
       setCamera("off");
@@ -100,8 +93,7 @@ export function App() {
     }
   }
 
-  /** Turning on one while the other is on switches between them. */
-  const toggle = (what: "hand" | "eyes") => (camera === "on" && follow === what ? cameraOff() : void cameraOn(what));
+  const toggle = () => (camera === "on" ? cameraOff() : void cameraOn());
 
   // A link is a cut, like in a film: the screen goes dark for a moment and you are there
   useEffect(() => {
@@ -152,7 +144,7 @@ export function App() {
           <a href="#about">About</a>
           <a href="#contact">Contact</a>
         </nav>
-        <button type="button" className="sound mirror" data-quiet disabled={camera === "asking"} onClick={() => (camera === "on" ? cameraOff() : toggle("hand"))}>{camera === "on" ? "Turn off camera" : "Turn on mirror"}</button>
+        <button type="button" className="sound mirror" data-quiet disabled={camera === "asking"} onClick={toggle}>{camera === "on" ? "Turn off mirror" : "Turn on mirror"}</button>
         <button type="button" className="sound" data-quiet onClick={() => { Sound.set(!sound); setSound(!sound); }}>{sound ? "Sound on" : "Sound off"}</button>
       </header>
       {camera !== "on" && note !== CAMERA_NOTE && section !== "coding" && <p className="notice">{note}</p>}
@@ -162,7 +154,7 @@ export function App() {
           <h1>Iman<br />Iqor</h1>
           <p className="lead">Software engineering student at 1337. I build backends, and I'm moving into AI.</p>
           <p className="soft">Looking for a 4 to 6 month internship from January 2027.</p>
-          <Invite on={camera === "on" ? follow : null} asking={camera === "asking"} note={note} onToggle={toggle} />
+          <Invite on={camera === "on"} asking={camera === "asking"} note={note} onToggle={toggle} />
           <a className="button" href={CV} download>Download CV</a>
         </section>
 
@@ -199,8 +191,7 @@ export function App() {
       </main>
 
       {camera !== "on" && <Dial section={section} still={calm} />}
-      {camera === "on" && follow === "eyes" && <EyesPanel onOff={cameraOff} />}
-      {camera === "on" && follow === "hand" && <CameraPanel you={you} onYou={() => setYou(!you)} onOff={cameraOff} />}
+      {camera === "on" && <CameraPanel you={you} onYou={() => setYou(!you)} onOff={cameraOff} />}
       </div>
     </>
   );

@@ -8,8 +8,8 @@ import { PICTURES } from "./pictures";
 import { SCENES } from "./scenes";
 import { PROJECTS } from "../data/projects";
 import type { Films } from "../films";
+import { letters } from "./letters";
 import { Mirror } from "./mirror";
-import { Eyes } from "./eyes";
 import { HandControl } from "./hands";
 import { Sound } from "./sound";
 
@@ -38,7 +38,7 @@ export function createStage(canvas: HTMLCanvasElement, back: HTMLCanvasElement, 
   // The 3D films are heavy: load them after the page is up, then get each one ready while nothing else happens
   let films: Films | undefined, gone = false;
   const later = (f: () => void) => ("requestIdleCallback" in window ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 200));
-  setTimeout(() => import("../films").then(({ createFilms }) => {
+  setTimeout(() => Promise.all([import("../films"), letters()]).then(([{ createFilms }]) => {
     if (gone) return;
     try { films = createFilms(real); } catch { return; } // no 3D here: the words still tell the story
     films.resize(width - side(), height, ratio());
@@ -81,13 +81,18 @@ export function createStage(canvas: HTMLCanvasElement, back: HTMLCanvasElement, 
   const see = (c: HTMLCanvasElement, on: boolean) => { const v = on ? "visible" : "hidden"; if (c.style.visibility !== v) c.style.visibility = v; };
 
   // On a slow computer, draw with less detail so the movement stays smooth
-  let turn = false, detail = 1, slow = 0, checked = 0;
+  let turn = false, detail = 1, slow = 0, checked = 0, total = 0;
+  let sharper = 0, limit = 0; // the average wait before the last cut, and the wait that less detail can't shorten
   const pacing = (gap: number) => {
     if (document.hidden || gap > 250) return;
     if (gap > 21) slow++;
-    if (++checked < 90) return;
-    if (slow > 36 && detail > 0.45) { detail -= 0.25; resizeDetail(); }
-    slow = checked = 0;
+    total += gap;
+    if (++checked < 60) return;
+    const wait = total / checked;
+    if (sharper && wait > sharper * 0.88) { detail += 0.25; limit = wait; sharper = 0; resizeDetail(); } // it didn't help: the browser itself limits the speed, for example to save the battery
+    else if (slow > 24 && wait > limit * 1.25 && detail > 0.45) { sharper = wait; detail -= 0.25; resizeDetail(); }
+    else sharper = 0;
+    slow = checked = total = 0;
   };
   const resizeDetail = () => { painter.resize(width, height, ratio()); corridor?.resize(width, height, phone.matches, detail); films?.resize(width - side(), height, ratio()); };
 
@@ -123,6 +128,7 @@ export function createStage(canvas: HTMLCanvasElement, back: HTMLCanvasElement, 
     since = performance.now() / 1000;
     if (name !== YOU && FILMS[name]) { // no dots here
       wanted.fill(0);
+      size.fill(0);
       return;
     }
     if (name !== YOU && SCENES[name]) { // films place their own dots
@@ -165,8 +171,11 @@ export function createStage(canvas: HTMLCanvasElement, back: HTMLCanvasElement, 
     film.end();
   }
 
+  const gate = document.querySelector(".gate");
+  let warm = 0, lit = 0;
   function frame(now: number) {
     request = requestAnimationFrame(frame);
+    if (gate?.isConnected && ++warm > 10) { before = now; return; } // behind the dark first screen there is nothing to see
     pacing(now - before);
     const passed = Math.min(0.05, (now - before) / 1000);
     const busy = now - scrolling < 140; // while the page moves, everything else waits
@@ -233,6 +242,7 @@ export function createStage(canvas: HTMLCanvasElement, back: HTMLCanvasElement, 
 
     // Same speed on every screen: always 60 small moves a second
     owed = Math.min(owed + passed * 60, 2);
+    if (story) { owed = 0; waves.length = 0; } // the films have no dots to move
     for (; owed >= 1; owed--) move();
 
     const alive = !still && name !== YOU ? PICTURES[name]?.live : undefined;
@@ -250,7 +260,7 @@ export function createStage(canvas: HTMLCanvasElement, back: HTMLCanvasElement, 
     } else see(real, false);
     see(canvas, !story); // an empty layer still costs time
     let count = 0;
-    for (let i = 0; i < COUNT; i++) {
+    if (!story) for (let i = 0; i < COUNT; i++) {
       const r = size[i] * unit * 0.5 * (Math.abs(y[i] - scan) < 26 ? 1.25 : 1) * (i < living ? grow[i] : 1);
       if (r < 0.2) continue;
       let px = i < living ? x[i] + moveX[i] * unit : x[i], py = i < living ? y[i] + moveY[i] * unit : y[i], edge = 1;
@@ -283,11 +293,14 @@ export function createStage(canvas: HTMLCanvasElement, back: HTMLCanvasElement, 
       if (Math.abs(want - near) < 0.002) near = want;
       walked += (scrolled - walked) * (still ? 1 : 1 - Math.exp(-passed * 7));
       power += ((watching ? 0.3 : you ? 0.35 : 0.62) + (1 - near) * 0.5 - power) * ease;
+      // it changes slowly, so 30 pictures a second are enough unless the visitor is scrolling
+      if (now - lit < 30 && Math.abs(scrolled - walked) < 1 && near === want) return;
+      lit = now;
       corridor?.draw((walked / innerHeight) * 5.2, still ? 1 : (now / 1000) % 1000, power, still ? 0 : tiltX, still ? 0 : tiltY, PICTURES[section] && !you && !watching ? near : 0);
     }
 
     function move() {
-      const touching = [mouse, ...HandControl.tips, ...Eyes.tips].filter((p) => p.x > area.x - reach && p.x < area.x + area.w + reach), fingers = touching.length;
+      const touching = [mouse, ...HandControl.tips].filter((p) => p.x > area.x - reach && p.x < area.x + area.w + reach), fingers = touching.length;
       const rings = waves.length, moving = Mirror.on && !HandControl.working;
       for (const w of waves) w.r += 13;
       while (waves.length && waves[0].r > Math.max(width, height)) waves.shift();

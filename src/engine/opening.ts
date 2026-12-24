@@ -1,5 +1,6 @@
 // The entrance. A dead screen wakes up. An eye opens and follows the visitor's pointer.
 // "Welcome to the future." A name decodes itself, then the glass breaks and falls away.
+import { letters } from "./letters";
 import { Film } from "./film";
 import { COLOURS, ease } from "./pen";
 import { drawEye } from "./scenes";
@@ -227,6 +228,6 @@ export function playOpening(canvas: HTMLCanvasElement, onBreak: () => void, onEn
     if (t > END) return onEnd();
     request = requestAnimationFrame(frame);
   }
-  document.fonts.load(font, NAME).finally(() => { request = requestAnimationFrame(frame); });
+  letters(font, NAME).finally(() => { request = requestAnimationFrame(frame); });
   return () => { cancelAnimationFrame(request); removeEventListener("pointermove", follow); };
 }

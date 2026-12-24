@@ -850,10 +850,9 @@
    "how does the camera work",
    "is my camera recorded",
    "do you save my picture",
-   "how does the eye tracking work",
    "how does the hand tracking work"
   ],
-  "answer": "This site is React and TypeScript, with WebGL for the dots and Three.js for the project films. Hands and eyes are followed inside your own browser with MediaPipe. No camera picture is saved or sent.",
+  "answer": "This site is React and TypeScript, with WebGL for the dots and Three.js for the project films. Hands are followed inside your own browser with MediaPipe. No camera picture is saved or sent.",
   "next": [
    "How was this chatbot built?"
   ]
